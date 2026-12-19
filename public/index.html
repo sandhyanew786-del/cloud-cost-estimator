@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloud Cost Estimator · AWS vs Azure vs Google Cloud</title>
+<style>
+  :root {
+    --bg: #f4f6fa; --card: #ffffff; --card2: #f8fafc; --text: #0f172a; --muted: #5b6b80; --line: #e2e8f0; --soft: #eef2f7;
+    --accent: #2563eb; --accent-ink: #ffffff; --good: #16a34a; --warn: #b7791f; --bad: #dc2626;
+    --rank1: #22c55e; --rank2: #eab308; --rank3: #ef4444;
+    --c-frontend: #6c8ebf; --c-api: #f97316; --c-database: #3b82f6; --c-storage: #22c55e; --c-auth: #ef4444; --c-monitoring: #a855f7; --c-queue: #14b8a6;
+    --radius: 14px; --shadow: 0 1px 2px rgba(15, 23, 42, .06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0b1120; --card: #111a2c; --card2: #0f1727; --text: #e6edf7; --muted: #8b9bb3; --line: #223049; --soft: #18233a;
+            --accent: #3b82f6; --good: #4ade80; --warn: #facc15; --bad: #f87171; --shadow: none; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button, input, select { font: inherit; color: inherit; }
+  input, select { color: var(--text); background: var(--card2); border: 1px solid var(--line); border-radius: 9px; padding: 7px 10px; }
+  input:focus, select:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .num, td.num, th.num { font-variant-numeric: tabular-nums; }
+  .muted { color: var(--muted); }
+  .flag { color: var(--warn); }
+
+  /* ---------------- top bar ---------------- */
+  .topbar { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--line); }
+  .topbar-in { max-width: 1440px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; white-space: nowrap; }
+  .brand svg { color: var(--accent); }
+  .mode { display: inline-flex; background: var(--soft); border-radius: 10px; padding: 3px; margin-left: 8px; }
+  .mode button { border: 0; background: none; padding: 6px 14px; border-radius: 8px; cursor: pointer; color: var(--muted); font-weight: 600; font-size: 14px; }
+  .mode button.on { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+  .spacer { flex: 1; }
+  .tools { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .region { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; font-size: 14px; color: var(--text); background: var(--card); cursor: help; }
+  .cur { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; }
+  .cur button { border: 0; background: none; cursor: pointer; padding: 4px 4px; color: var(--muted); font-weight: 600; }
+  .cur button.on { color: var(--text); }
+  .cur .sep { color: var(--line); }
+  .period { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+  .period .on { color: var(--text); font-weight: 600; }
+  .switch { position: relative; width: 44px; height: 24px; border-radius: 999px; background: var(--soft); border: 1px solid var(--line); cursor: pointer; padding: 0; }
+  .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); transition: transform .2s; }
+  .switch[aria-checked="true"]::after { transform: translateX(20px); }
+  .btn { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: var(--card); color: var(--text);
+         padding: 8px 14px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 14px; white-space: nowrap; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .rate { display: none; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+  .rate.show { display: inline-flex; }
+  .rate input { width: 78px; padding: 4px 7px; font-size: 13px; }
+
+  .page { max-width: 1440px; margin: 0 auto; padding: 22px 24px 48px; }
+  .status { font-size: 12.5px; color: var(--muted); margin: 0 0 14px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .status .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--good); margin-right: 6px; }
+  .status.old .dot { background: var(--warn); }
+  .banner { margin: 0 0 16px; padding: 12px 14px; border-radius: var(--radius); border: 1px solid var(--bad); color: var(--bad); display: none; }
+  .banner.show { display: block; }
+  .view { display: none; } .view.on { display: block; }
+
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+
+  /* ---------------- hero: users + preset ---------------- */
+  .hero { padding: 22px 26px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px 40px; align-items: start; }
+  .hero h2 { margin: 0 0 16px; font-size: 20px; grid-column: 1 / -1; }
+  .users-row { display: flex; align-items: center; gap: 22px; }
+  .users-box { display: flex; align-items: baseline; gap: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 6px 14px; background: var(--card2); flex: none; }
+  .users-box input { border: 0; background: none; padding: 0; width: 110px; font-size: 22px; font-weight: 700; text-align: right; }
+  .users-box input:focus { outline: none; }
+  .users-box span { color: var(--muted); font-size: 15px; white-space: nowrap; }
+  .users-box:focus-within { outline: 2px solid var(--accent); }
+  input[type=range] { flex: 1; min-width: 120px; accent-color: var(--accent); height: 6px; padding: 0; border: 0; background: none; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .chip { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 4px 13px; cursor: pointer; font-size: 13.5px; color: var(--text); }
+  .chip.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--text); font-weight: 600; }
+  .arch label { display: block; color: var(--muted); font-size: 14px; margin-bottom: 8px; }
+  .arch select { width: 100%; height: 44px; font-size: 15px; padding: 0 12px; }
+  .arch .arch-desc { margin-top: 10px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+
+  /* ---------------- ranked price cards ---------------- */
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 18px 0 22px; }
+  .card { padding: 20px 22px 18px; position: relative; }
+  .card.r1 { border: 2px solid var(--rank1); box-shadow: 0 0 0 4px color-mix(in srgb, var(--rank1) 12%, transparent); background: linear-gradient(180deg, color-mix(in srgb, var(--rank1) 9%, var(--card)), var(--card)); }
+  .card-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .card .name { font-weight: 700; font-size: 18px; }
+  .rank { font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 3px 10px; border-radius: 7px; white-space: nowrap; }
+  .rank.r1 { color: var(--rank1); background: color-mix(in srgb, var(--rank1) 14%, transparent); border: 1px solid color-mix(in srgb, var(--rank1) 45%, transparent); }
+  .rank.r2 { color: var(--rank2); background: color-mix(in srgb, var(--rank2) 14%, transparent); border: 1px solid color-mix(in srgb, var(--rank2) 45%, transparent); }
+  .rank.r3 { color: var(--rank3); background: color-mix(in srgb, var(--rank3) 14%, transparent); border: 1px solid color-mix(in srgb, var(--rank3) 45%, transparent); }
+  .card .total { font-size: 32px; font-weight: 800; margin-top: 12px; letter-spacing: -.01em; }
+  .card .per { font-size: 16px; color: var(--muted); font-weight: 500; }
+  .meter { height: 8px; border-radius: 999px; background: var(--soft); margin: 12px 0 10px; overflow: hidden; }
+  .meter i { display: block; height: 100%; border-radius: 999px; transition: width .3s; }
+  .card .note { font-size: 13px; color: var(--muted); min-height: 20px; }
+  .card .note.warn { color: var(--warn); }
+
+  /* ---------------- main grid ---------------- */
+  .shell { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .shell.no-aside { grid-template-columns: minmax(0, 1fr); }
+  .content { min-width: 0; }
+  .main { display: block; }
+  .tabbar { display: flex; align-items: flex-end; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 18px; overflow-x: auto; }
+  .tabbar button.t { border: 0; background: none; padding: 10px 16px 12px; cursor: pointer; color: var(--muted); font-weight: 600; font-size: 15px;
+                     border-bottom: 2px solid transparent; white-space: nowrap; }
+  .tabbar button.t.on { color: var(--accent); border-bottom-color: var(--accent); }
+  .tabbar .spacer { flex: 1; }
+  .tabbar .open-aside { margin-bottom: 6px; display: none; }
+  .shell.no-aside.can-aside .open-aside { display: inline-flex; }
+  .pane { display: none; } .pane.on { display: block; }
+
+  /* service breakdown table */
+  .tbl { width: 100%; border-collapse: collapse; }
+  .tbl th, .tbl td { padding: 14px 18px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .tbl thead th { background: var(--card2); color: var(--muted); font-weight: 600; font-size: 14px; }
+  .tbl tbody tr:last-child td { border-bottom: 0; }
+  .comp-name { display: flex; align-items: center; gap: 12px; font-weight: 600; }
+  .ico { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; flex: none;
+         color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); }
+  .cell { display: grid; grid-template-columns: minmax(0, 1fr) 64px; align-items: center; gap: 12px; }
+  .cell b { font-weight: 700; font-size: 15px; display: block; }
+  .cell small { color: var(--muted); font-size: 12.5px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mini { height: 6px; border-radius: 999px; background: var(--soft); overflow: hidden; }
+  .mini i { display: block; height: 100%; border-radius: 999px; }
+  td.miss { background: color-mix(in srgb, var(--warn) 12%, transparent); }
+  td.miss b, td.miss small { color: var(--warn); }
+  .tbl tr.total td { background: var(--card2); font-weight: 700; font-size: 17px; }
+  .tbl tr.total small { display: block; font-size: 12.5px; color: var(--muted); font-weight: 500; }
+  .zero { margin: 12px 2px 0; font-size: 14px; color: var(--good); }
+  .zero:empty { display: none; }
+
+  /* usage tiles */
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+  .tile { padding: 14px 16px; }
+  .tile .k { font-size: 12.5px; color: var(--muted); }
+  .tile .v { font-size: 22px; font-weight: 700; margin-top: 2px; }
+  .tile .s { font-size: 12px; color: var(--muted); }
+  .pane-note { font-size: 13px; color: var(--muted); margin: 14px 2px 0; }
+
+  /* line-by-line */
+  .lhead { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .lhead p { margin: 0; color: var(--muted); font-size: 13.5px; }
+  .seg { display: inline-flex; background: var(--soft); border-radius: 10px; padding: 3px; }
+  .seg button { border: 0; background: none; padding: 6px 14px; border-radius: 8px; cursor: pointer; color: var(--muted); font-weight: 600; font-size: 13.5px; }
+  .seg button.on { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+  table.lines { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  table.lines col.c-what { width: 27%; } table.lines col.c-use { width: 18%; } table.lines col.c-free { width: 20%; }
+  table.lines col.c-price { width: 22%; } table.lines col.c-cost { width: 13%; }
+  table.lines th, table.lines td { padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.35; }
+  table.lines th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: var(--card2); }
+  table.lines .num { text-align: right; }
+  table.lines td.what { font-weight: 500; }
+  table.lines tr.grp td { background: var(--soft); font-weight: 600; font-size: 13px; padding-top: 9px; padding-bottom: 9px; }
+  table.lines tr.grp i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; margin-right: 8px; }
+  table.lines tr.grp .gsum { float: right; }
+  table.lines tr.total td { background: var(--card2); font-weight: 700; border-bottom: 0; }
+  .pay-line { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .free-ok { color: var(--good); font-weight: 600; }
+  .pill { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; margin-top: 5px; }
+  .pill.live { background: color-mix(in srgb, var(--good) 15%, transparent); color: var(--good); }
+  .pill.cached { background: color-mix(in srgb, var(--warn) 15%, transparent); color: var(--warn); }
+  .pill.reference { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
+  .pill.missing { background: color-mix(in srgb, var(--bad) 14%, transparent); color: var(--bad); }
+  .tags-key { font-size: 12px; color: var(--muted); margin: 12px 2px 0; }
+
+  /* architecture guide */
+  .ex-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 18px; padding: 18px 20px; border-top: 1px solid var(--line); }
+  .ex-row:first-child { border-top: 0; }
+  .ex-part { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+  .ex-what { font-size: 13.5px; margin: 8px 0 4px; }
+  .ex-pay { font-size: 12.5px; color: var(--muted); }
+  .ex-svcs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .ex-svc { background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .ex-svc .who { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; }
+  .ex-svc .nm { font-weight: 600; font-size: 13.5px; margin: 2px 0 4px; }
+  .ex-svc .nt { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+
+  /* ---------------- Configure stack (aside) ---------------- */
+  .aside { padding: 6px 20px 22px; position: sticky; top: 84px; max-height: calc(100vh - 100px); overflow: auto; overscroll-behavior: contain; }
+  .shell.no-aside .aside { display: none; }
+  .aside-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 0 14px; border-bottom: 1px solid var(--line); }
+  .aside-head h2 { margin: 0; font-size: 19px; }
+  .x { border: 0; background: none; cursor: pointer; color: var(--muted); padding: 4px; border-radius: 6px; display: grid; place-items: center; }
+  .x:hover { color: var(--text); background: var(--soft); }
+  details.acc { border-bottom: 1px solid var(--line); }
+  details.acc > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 16px 0; font-weight: 600; font-size: 15.5px; }
+  details.acc > summary::-webkit-details-marker { display: none; }
+  details.acc > summary .chev { margin-left: auto; color: var(--muted); transition: transform .2s; }
+  details.acc[open] > summary .chev { transform: rotate(180deg); }
+  details.acc > summary svg:first-child { color: var(--muted); }
+  .acc-body { padding: 0 0 18px; }
+  .acc-hint { font-size: 12.5px; color: var(--muted); margin: -4px 0 10px; }
+  .pick { padding: 12px 0; border-top: 1px solid var(--line); }
+  .pick:first-child { border-top: 0; padding-top: 2px; }
+  .pick-name { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; margin-bottom: 7px; }
+  .pick-name i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+  .pick-name .opt { font-size: 10.5px; font-weight: 600; color: var(--muted); background: var(--soft); border-radius: 999px; padding: 1px 8px; }
+  .pick select.choice { width: 100%; height: 38px; }
+  .pick-svcs { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+  .sub-fields { background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 2px 12px; margin-top: 10px; }
+  .set-group h3 { display: flex; align-items: center; gap: 8px; margin: 14px 0 2px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .set-group:first-child h3 { margin-top: 2px; }
+  .field { display: grid; grid-template-columns: minmax(0, 1fr) 128px; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .set-group h3 + .field, .sub-fields .field:first-child { border-top: 0; }
+  .f-text { display: flex; flex-direction: column; min-width: 0; }
+  .f-name { font-size: 14px; font-weight: 500; }
+  .f-help { font-size: 12px; color: var(--muted); line-height: 1.35; }
+  .f-ctl { display: flex; align-items: center; gap: 6px; }
+  .f-ctl input[type=number], .f-ctl select { flex: 1; min-width: 0; text-align: right; height: 36px; }
+  .f-unit { width: 24px; flex: none; font-size: 12px; color: var(--muted); }
+  .field.wide { grid-template-columns: 1fr; gap: 6px; }
+  .field.wide .f-ctl select { text-align: left; }
+  .toggle-row .f-ctl { justify-content: flex-end; }
+  .toggle-row input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--accent); margin-right: 30px; }
+  .derived { font-size: 12.5px; color: var(--muted); background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; margin-bottom: 4px; }
+  details.adv { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
+  details.adv > summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+  .aside .reset { margin-top: 16px; width: 100%; justify-content: center; }
+  .insights { margin-top: 18px; padding: 16px 18px; background: var(--card2); border: 1px solid var(--line); border-radius: 12px; }
+  .insights h3 { margin: 0 0 8px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  .insights h3 svg { color: var(--accent); }
+  .insights ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .insights li + li { margin-top: 6px; }
+  .insights b { color: var(--text); font-weight: 600; }
+
+  /* ---------------- servers view ---------------- */
+  .vm-table td select { min-width: 250px; }
+  .vm-table td.qty input { width: 70px; } .vm-table td.amt input { width: 92px; }
+  .vm-table td.amt .u { font-size: 12px; color: var(--muted); margin-left: 6px; }
+  .vm-table td .sub2 { display: block; font-size: 12px; color: var(--muted); }
+  .rm { border: 0; background: transparent; color: var(--muted); font-size: 18px; cursor: pointer; padding: 2px 8px; border-radius: 6px; }
+  .rm:hover { color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, transparent); }
+  .add { display: flex; gap: 10px; margin-top: 14px; }
+  .empty { padding: 22px; text-align: center; color: var(--muted); }
+  footer { margin-top: 26px; font-size: 12.5px; color: var(--muted); }
+  .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px); background: var(--text); color: var(--bg);
+           padding: 10px 16px; border-radius: 10px; font-size: 14px; opacity: 0; pointer-events: none; transition: all .25s; z-index: 50; }
+  .toast.show { opacity: 1; transform: translateX(-50%); }
+  .print-only { display: none; }
+
+  /* ---------------- responsive ---------------- */
+  @media (max-width: 1360px) { .region { display: none; } }
+  @media (max-width: 1180px) { .btn .lbl { display: none; } }
+  @media (max-width: 640px) { .hide-sm { display: none; } .tbl tr.total td { font-size: 15px; } .card { padding: 16px 18px 14px; } .card .total { margin-top: 6px; } }
+  @media (max-width: 1280px) {
+    .shell { grid-template-columns: 320px minmax(0, 1fr); gap: 18px; }
+    .hero { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 1020px) {
+    .shell { grid-template-columns: minmax(0, 1fr); }
+    .aside { position: static; max-height: none; }
+  }
+  @media (max-width: 980px) {
+    .hero { grid-template-columns: 1fr; }
+    .cards { grid-template-columns: 1fr; gap: 12px; }
+    .topbar-in { gap: 10px; }
+    .spacer { display: none; }
+    .tools { width: 100%; justify-content: space-between; gap: 10px; }
+  }
+  @media (max-width: 640px) {
+    body { font-size: 14.5px; }
+    input, select { font-size: 16px; }
+    .topbar { position: static; }
+    .topbar-in, .page { padding-left: 14px; padding-right: 14px; }
+    .brand { font-size: 17px; }
+    .mode { margin-left: auto; }
+    .region { display: none; }
+    .btn .lbl { display: none; }
+    .hero { padding: 18px; }
+    .hero h2 { font-size: 17px; }
+    .users-row { flex-direction: column; align-items: stretch; gap: 14px; }
+    .users-box input { width: 100%; }
+    .card .total { font-size: 28px; }
+    .tbl th, .tbl td { padding: 10px 10px; }
+    .tbl thead th { font-size: 12px; }
+    .cell { grid-template-columns: 1fr; gap: 4px; }
+    .cell small, .comp-name .ico { display: none; }
+    .comp-name { font-size: 13.5px; }
+    .ex-row { grid-template-columns: 1fr; }
+    .ex-svcs { grid-template-columns: 1fr; }
+    /* line-by-line + servers become stacked cards */
+    table.stack thead, table.stack colgroup { display: none; }
+    table.stack, table.stack tbody { display: block; }
+    table.stack tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 12px 14px; border-bottom: 1px solid var(--line); position: relative; }
+    table.stack td { border: 0; padding: 0; text-align: left !important; }
+    table.stack td[data-label]::before { content: attr(data-label); display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+    table.stack td.full { grid-column: 1 / -1; }
+    table.stack tr.grp, table.stack tr.total { display: flex; justify-content: space-between; }
+    table.stack tr.grp td, table.stack tr.total td { background: none; }
+    .vm-table td select { min-width: 0; width: 100%; }
+    .vm-table td.rm-cell { position: absolute; right: 6px; top: 6px; }
+  }
+
+  /* ---------------- print / PDF ---------------- */
+  @media print {
+    @page { margin: 14mm; }
+    :root { --bg: #fff; --card: #fff; --card2: #f6f8fb; --text: #0f172a; --muted: #4b5563; --line: #d9dee7; --soft: #eef2f7; }
+    body { font-size: 12px; }
+    .topbar, .aside, .tabbar, .chips, input[type=range], .arch select, .x, .add, .rm-cell, .seg, .toast, .status { display: none !important; }
+    .card .total { font-size: 22px; } .card .name { font-size: 15px; } .card { padding: 14px; }
+    .hero { display: block; padding: 14px 18px; } .hero h2 { font-size: 15px; margin-bottom: 6px; }
+    .tbl th, .tbl td { padding: 8px 10px; } .cell { grid-template-columns: 1fr; } .mini { display: none; } .cell small { white-space: normal; }
+    .print-only { display: block; }
+    .page { padding: 0; max-width: none; }
+    .main { display: block; }
+    .pane { display: none !important; } #pane-breakdown { display: block !important; }
+    .card, .panel { box-shadow: none !important; break-inside: avoid; }
+    .cards { grid-template-columns: repeat(3, 1fr); }
+    .card.r1 { background: #fff; }
+    .users-box { border: 0; padding: 0; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10.5a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.5 9.5 4.25 4.25 0 0 0 7 18Z"/></svg>
+      Cloud Cost Estimator
+    </div>
+    <div class="mode" role="tablist" aria-label="What to estimate" id="modeSeg">
+      <button data-tab="serverless" role="tab">Web app</button>
+      <button data-tab="vm" role="tab">Servers (VMs)</button>
+    </div>
+    <div class="spacer"></div>
+    <div class="tools">
+      <span class="region" title="Prices are for AWS Mumbai (ap-south-1), Azure Central India (Pune) and Google Cloud Mumbai (asia-south1)">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+        India regions
+      </span>
+      <div class="cur" role="group" aria-label="Currency" id="curSeg">
+        <button data-cur="INR">INR (₹)</button><span class="sep">/</span><button data-cur="USD">USD ($)</button>
+      </div>
+      <label class="rate" id="rateBox">1 USD = ₹ <input id="rate" type="number" min="1" step="0.01"></label>
+      <div class="period">
+        <span id="pMonth">Monthly</span>
+        <button class="switch" id="periodSw" role="switch" aria-checked="false" aria-label="Show yearly cost"></button>
+        <span id="pYear">Annually</span>
+      </div>
+      <button class="btn" id="shareBtn" title="Copy a link to this estimate">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg>
+        <span class="lbl">Share</span></button>
+      <button class="btn primary" id="pdfBtn" title="Save this estimate as a PDF">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></svg>
+        <span class="lbl">Export PDF</span></button>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+<div class="shell" id="shell">
+  <aside class="panel aside" aria-label="Configure stack">
+        <div class="aside-head">
+          <h2>Configure stack</h2>
+          <button class="x" id="closeAside" aria-label="Hide Configure stack">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        </div>
+
+        <details class="acc" id="accServices" open>
+          <summary>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+            <span id="svcCount">Services in use</span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="acc-body">
+            <p class="acc-hint">Each choice applies to all three clouds, so the comparison stays like for like.</p>
+            <div id="picker"></div>
+          </div>
+        </details>
+
+        <details class="acc" id="accUsage">
+          <summary>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 20V14M12 20V9M18 20V4"/></svg>
+            Usage metrics and assumptions
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="acc-body">
+            <div class="derived" id="derived"></div>
+            <div id="wf"></div>
+            <div class="set-group"><h3>Free allowances</h3>
+              <label class="field toggle-row"><span class="f-text"><span class="f-name">Include free monthly allowances</span><span class="f-help">Each cloud gives some usage free every month</span></span><span class="f-ctl"><input type="checkbox" id="applyFree"></span></label>
+            </div>
+            <details class="adv"><summary>Technical settings</summary><div id="wfAdv"></div></details>
+            <button class="btn reset" id="resetW">Reset everything</button>
+          </div>
+        </details>
+
+        <div class="insights">
+          <h3><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>Cost breakdown insights</h3>
+          <ul id="insights"></ul>
+        </div>
+      </aside>
+<div class="content">
+  <div class="status" id="status"><span><span class="dot"></span>Loading live prices…</span></div>
+  <div class="banner" id="banner"></div>
+  <div class="print-only" id="printHead"></div>
+
+  <!-- ============================ WEB APP ============================ -->
+  <section class="view" id="tab-serverless">
+    <div class="panel hero">
+      <h2>Estimate cost by monthly active users</h2>
+      <div>
+        <div class="users-row">
+          <label class="users-box"><input id="usersIn" data-w="users" type="text" inputmode="numeric" autocomplete="off" aria-label="Monthly active users"><span>users / month</span></label>
+          <input type="range" id="usersRange" min="0" max="1000" step="1" aria-label="Monthly active users">
+        </div>
+        <div class="chips" id="presets"></div>
+      </div>
+      <div class="arch">
+        <label for="archSel">Architecture preset</label>
+        <select id="archSel"></select>
+        <div class="arch-desc" id="archDesc"></div>
+      </div>
+    </div>
+
+    <div class="cards" id="sCards"></div>
+
+    <div class="main" id="mainGrid">
+      <div>
+        <div class="tabbar" role="tablist">
+          <button class="t" data-pane="breakdown">Service breakdown</button>
+          <button class="t" data-pane="usage">Usage details</button>
+          <button class="t" data-pane="lines">Detailed line-by-line</button>
+          <button class="t" data-pane="guide">Architecture guide</button>
+          <span class="spacer"></span>
+          <button class="btn open-aside" id="openAside">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+            Configure stack</button>
+        </div>
+
+        <div class="pane" id="pane-breakdown">
+          <div class="panel" style="overflow:hidden"><table class="tbl" id="sComp"></table></div>
+          <p class="zero" id="sZero"></p>
+        </div>
+
+        <div class="pane" id="pane-usage">
+          <div class="tiles" id="usageTiles"></div>
+          <p class="pane-note">These are worked out from the users count and the settings under <b>Usage metrics and assumptions</b>.</p>
+        </div>
+
+        <div class="pane" id="pane-lines">
+          <div class="lhead">
+            <p id="phSub"></p>
+            <div class="seg" id="provSeg" role="group" aria-label="Cloud">
+              <button data-p="aws">AWS</button><button data-p="azure">Azure</button><button data-p="gcp">Google Cloud</button>
+            </div>
+          </div>
+          <div class="panel" style="overflow:hidden"><table id="sMeters" class="lines stack"></table></div>
+          <p class="tags-key"><span class="pill live">Today's price</span> checked with the provider today ·
+            <span class="pill cached">Saved price</span> last price that could be checked ·
+            <span class="pill reference">Typical price</span> from the provider's pricing page</p>
+        </div>
+
+        <div class="pane" id="pane-guide">
+          <div class="panel" id="explainBody"></div>
+        </div>
+      </div>
+
+
+    </div>
+
+    <footer>Estimates only, using standard pay-as-you-go prices in India regions. Taxes such as 18% GST are not included.</footer>
+  </section>
+
+  <!-- ============================ SERVERS ============================ -->
+  <section class="view" id="tab-vm">
+    <div class="cards" id="vCards" style="margin-top:0"></div>
+    <div class="panel" style="overflow:hidden">
+      <table class="tbl vm-table stack">
+        <thead><tr><th>Resource</th><th>Qty</th><th>Usage</th>
+          <th class="num">AWS</th><th class="num">Azure</th><th class="num">Google Cloud</th><th></th></tr></thead>
+        <tbody id="vRows"></tbody>
+      </table>
+    </div>
+    <div class="add">
+      <button class="btn" id="addServer">+ Add server</button>
+      <button class="btn" id="addStorage">+ Add storage</button>
+    </div>
+    <footer>Estimates only, for Linux servers at pay-as-you-go prices (730 hours = running all month). Taxes, data transfer and discounts are not included.</footer>
+  </section>
+</div>
+</div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+import { PROVIDERS, HOURS_PER_MONTH, lineCost, totals } from "./estimate.js";
+import { COMPONENTS, OPTIONS, chosenOption, isActive, serviceFor, noteFor, DEFAULT_WORKLOAD, scaleWorkload, derive, flexInstanceMb } from "./catalog.js";
+import { serverlessTotals } from "./serverless.js";
+
+const API = window.PRICES_API || "./prices.json";
+const NAMES = { aws: "AWS", azure: "Azure", gcp: "Google Cloud" };
+const STORE_KEY = "cce:v2";
+const USER_PRESETS = [100, 500, 1000, 10000, 50000];
+
+// Architecture presets set the service choices for every part at once.
+const ARCH = [
+  { id: "standard", label: "Standard web app (serverless)", choices: { api: "functions", database: "nosql", storage: "standard", monitoring: "off", queue: "off" } },
+  { id: "sql", label: "Web app with a SQL database", choices: { api: "functions", database: "sql", storage: "standard", monitoring: "off", queue: "off" } },
+  { id: "containers", label: "Container app + SQL database", choices: { api: "containers", database: "sql", storage: "standard", monitoring: "on", queue: "off" } },
+  { id: "server", label: "Classic server + SQL database", choices: { api: "server", database: "sql", storage: "standard", monitoring: "on", queue: "off" } },
+  { id: "production", label: "Production serverless (with logs and a queue)", choices: { api: "functions", database: "nosql", storage: "standard", monitoring: "on", queue: "on" } },
+  { id: "archive", label: "Media and archive heavy", choices: { api: "functions", database: "nosql", storage: "infrequent", monitoring: "off", queue: "off" } },
+];
+
+const ICONS = {
+  frontend: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  api: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
+  database: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>',
+  storage: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  auth: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  monitoring: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+  queue: '<rect x="4" y="5" width="16" height="4" rx="1"/><rect x="4" y="10" width="16" height="4" rx="1"/><rect x="4" y="15" width="16" height="4" rx="1"/>',
+};
+const icon = (id, size = 18) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[id] || ""}</svg>`;
+
+let snap = null;
+const freshWorkload = () => ({ ...DEFAULT_WORKLOAD, choices: { ...DEFAULT_WORKLOAD.choices } });
+const defaults = () => ({
+  tab: "serverless", pane: "breakdown", currency: "INR", rate: null, applyFree: true, provider: "aws", period: "month", asideOpen: true,
+  workload: freshWorkload(),
+  lines: [{ resourceId: "gp-2-8", qty: 2, amount: HOURS_PER_MONTH }, { resourceId: "object-std", qty: 1, amount: 500 }],
+});
+let state = { ...defaults(), ...(load() || {}), ...(fromLink() || {}) };
+state.workload = { ...DEFAULT_WORKLOAD, ...state.workload, choices: { ...DEFAULT_WORKLOAD.choices, ...(state.workload?.choices || {}) } };
+delete state.overrides;
+const activeParts = () => COMPONENTS.filter((c) => isActive(c.id, state.workload));
+
+function load() { try { return JSON.parse(localStorage.getItem(STORE_KEY)); } catch { return null; } }
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {} }
+
+/* ------------------------------ share link ------------------------------ */
+function toLink() {
+  const data = { w: state.workload, f: state.applyFree, c: state.currency, p: state.period, t: state.tab, l: state.lines };
+  const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(data)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return `${location.origin}${location.pathname}#s=${b64}`;
+}
+function fromLink() {
+  const m = location.hash.match(/^#s=([\w-]+)$/);
+  if (!m) return null;
+  try {
+    const d = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, "+").replace(/_/g, "/")))));
+    const out = {};
+    if (d.w && typeof d.w === "object") out.workload = d.w;
+    if (typeof d.f === "boolean") out.applyFree = d.f;
+    if (d.c === "INR" || d.c === "USD") out.currency = d.c;
+    if (d.p === "month" || d.p === "year") out.period = d.p;
+    if (d.t === "serverless" || d.t === "vm") out.tab = d.t;
+    if (Array.isArray(d.l)) out.lines = d.l.filter((x) => x && typeof x.resourceId === "string").map((x) => ({ resourceId: x.resourceId, qty: +x.qty || 0, amount: +x.amount || 0 }));
+    return out;
+  } catch { return null; }
+}
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmtN = (n, d = 0) => new Intl.NumberFormat(state.currency === "INR" ? "en-IN" : "en-US", { maximumFractionDigits: d }).format(n);
+const factor = () => (state.period === "year" ? 12 : 1);
+const perShort = () => (state.period === "year" ? "yr" : "mo");
+const perWord = () => (state.period === "year" ? "year" : "month");
+
+function conv(usd) { return state.currency === "INR" ? usd * (state.rate || 0) : usd; }
+// money() is for costs: it follows the Monthly / Annually switch.
+function money(usd, digits) {
+  if (usd == null) return "—";
+  const v = conv(usd) * factor();
+  const d = digits ?? (Math.abs(v) >= 1000 ? 0 : 2);
+  return new Intl.NumberFormat(state.currency === "INR" ? "en-IN" : "en-US", {
+    style: "currency", currency: state.currency, minimumFractionDigits: d, maximumFractionDigits: d,
+  }).format(v);
+}
+function sig(v) {
+  if (v === 0) return "0";
+  if (v >= 0.1) return new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
+  return Number(v.toPrecision(4)).toString();
+}
+function ago(iso) {
+  const mins = Math.round((Date.now() - new Date(iso)) / 60000);
+  if (mins < 60) return `${mins} min ago`;
+  const h = Math.round(mins / 60);
+  return h < 48 ? `${h} h ago` : `${Math.round(h / 24)} days ago`;
+}
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2200); }
+
+/* ------------------------------ top bar ------------------------------ */
+function renderStatus() {
+  const d = new Date(snap.fetchedAt);
+  const el = $("status");
+  el.classList.toggle("old", Date.now() - d > 2 * 86400000);
+  el.innerHTML = `<span><span class="dot"></span>Prices updated ${d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })} (${ago(snap.fetchedAt)})</span>`;
+}
+function applyTopUI() {
+  document.querySelectorAll("#curSeg button").forEach((b) => b.classList.toggle("on", b.dataset.cur === state.currency));
+  $("rateBox").classList.toggle("show", state.currency === "INR");
+  $("rate").value = state.rate ?? "";
+  $("periodSw").setAttribute("aria-checked", String(state.period === "year"));
+  $("pMonth").classList.toggle("on", state.period === "month");
+  $("pYear").classList.toggle("on", state.period === "year");
+  document.querySelectorAll("#modeSeg button").forEach((b) => b.classList.toggle("on", b.dataset.tab === state.tab));
+  document.querySelectorAll(".view").forEach((v) => v.classList.toggle("on", v.id === `tab-${state.tab}`));
+  document.querySelectorAll(".tabbar .t").forEach((b) => b.classList.toggle("on", b.dataset.pane === state.pane));
+  document.querySelectorAll(".pane").forEach((p) => p.classList.toggle("on", p.id === `pane-${state.pane}`));
+  const showAside = state.tab === "serverless";
+  $("shell").classList.toggle("no-aside", !showAside || state.asideOpen === false);
+  $("shell").classList.toggle("can-aside", showAside);
+}
+
+/* ------------------------------ ranked price cards ------------------------------ */
+const RANK = [["r1", "Cheapest", "var(--rank1)"], ["r2", "Middle", "var(--rank2)"], ["r3", "Highest", "var(--rank3)"]];
+function rankedCards(el, totalsBy, { missingNote } = {}) {
+  // Only clouds with every price found can be ranked; a cloud with a missing price goes last.
+  const order = [...PROVIDERS].sort((a, b) => (totalsBy[a].incomplete - totalsBy[b].incomplete) || (totalsBy[a].total - totalsBy[b].total));
+  const complete = order.filter((p) => !totalsBy[p].incomplete);
+  const max = Math.max(...PROVIDERS.map((p) => totalsBy[p].total), 1e-9);
+  const best = complete.length ? totalsBy[complete[0]].total : 0;
+  const allZero = PROVIDERS.every((p) => totalsBy[p].total < 0.005);
+  el.innerHTML = order.map((p, i) => {
+    const t = totalsBy[p];
+    // Cheapest, Middle, Highest among the clouds whose prices are all known.
+    const ri = complete.length <= 1 ? 0 : i === 0 ? 0 : i === complete.length - 1 ? 2 : 1;
+    let [cls, label, color] = RANK[ri];
+    if (t.incomplete) [cls, label, color] = ["r2", "Incomplete", "var(--rank2)"];
+    let note;
+    if (t.incomplete) note = `<span class="note warn">⚠ ${esc(missingNote ? missingNote(p) : "Some prices are missing")}; not ranked</span>`;
+    else if (allZero) note = `<span class="note">Fits inside the free allowances</span>`;
+    else if (i === 0) note = `<span class="note">Lowest cost · best value</span>`;
+    else {
+      const diff = t.total - best;
+      note = `<span class="note">+${money(diff)} / ${perShort()} vs ${NAMES[complete[0]]}${best > 0.005 ? ` (+${Math.round((t.total / best - 1) * 100)}%)` : ""}</span>`;
+    }
+    const tie = !allZero && !t.incomplete && i > 0 && Math.abs(t.total - best) < 0.005;
+    return `<div class="panel card ${i === 0 && !t.incomplete ? "r1" : ""}">
+      <div class="card-top"><span class="name">${NAMES[p]}</span>${allZero ? "" : `<span class="rank ${tie ? "r1" : cls}">${tie ? "Cheapest (tie)" : label}</span>`}</div>
+      <div class="total num">${money(t.total)}<span class="per"> / ${perShort()}</span></div>
+      <div class="meter"><i style="width:${Math.max(2, (t.total / max) * 100)}%;background:${color}"></i></div>
+      ${note}
+    </div>`;
+  }).join("");
+  return order;
+}
+
+/* ------------------------------ users + presets ------------------------------ */
+const MIN_U = 10, MAX_U = 1_000_000;
+const toSlider = (u) => Math.round((Math.log10(Math.max(MIN_U, Math.min(MAX_U, u || MIN_U))) - 1) / 5 * 1000);
+function fromSlider(v) {
+  const u = Math.pow(10, 1 + (v / 1000) * 5);
+  const mag = Math.pow(10, Math.floor(Math.log10(u)) - 1);
+  return Math.round(u / mag) * mag;
+}
+function renderUsers() {
+  const u = state.workload.users;
+  if (document.activeElement !== $("usersIn")) $("usersIn").value = fmtN(u);
+  if (document.activeElement !== $("usersRange")) $("usersRange").value = toSlider(u);
+  $("presets").innerHTML = USER_PRESETS.map((n) => `<button class="chip ${u === n ? "on" : ""}" data-preset="${n}">${fmtN(n)}${u === n ? " (active)" : ""}</button>`).join("");
+}
+function archMatch() {
+  const c = state.workload.choices;
+  return ARCH.find((a) => Object.entries(a.choices).every(([k, v]) => c[k] === v))?.id || "custom";
+}
+function renderArch() {
+  const cur = archMatch();
+  $("archSel").innerHTML = ARCH.map((a) => `<option value="${a.id}" ${a.id === cur ? "selected" : ""}>${esc(a.label)}</option>`).join("") +
+    (cur === "custom" ? `<option value="custom" selected>Custom (set in Configure stack)</option>` : "");
+  $("archDesc").textContent = activeParts().map((c) => `${c.plain}: ${chosenOption(c.id, state.workload).label}`).join(" · ");
+}
+
+/* ------------------------------ settings (aside) ------------------------------ */
+const FIELDS = [
+  { g: "Visits", k: "sessionsPerUser", label: "Visits per user", help: "Times each person opens the app in a month", step: 1 },
+  { g: "Visits", k: "requestsPerSession", label: "Backend calls per visit", help: "Actions in one visit that reach your backend", step: 1 },
+  { g: "Database", k: "readsPerRequest", label: "Records read per call", help: "Items fetched each time", step: 0.5 },
+  { g: "Database", k: "writesPerRequest", label: "Records saved per call", help: "Items written each time", step: 0.5 },
+  { g: "Backend code", k: "durationMs", label: "Time per call", help: "How long your code runs", unit: "ms", step: 10 },
+  { g: "Backend code", k: "memoryMb", label: "Memory per function", help: "Memory for each run", unit: "MB", select: [128, 256, 512, 1024, 2048, 4096] },
+  { g: "Storage and data", k: "dbStorageGb", label: "Database size", help: "Total size of your records", unit: "GB", step: 0.5 },
+  { g: "Storage and data", k: "objectStorageGb", label: "Files stored", help: "Photos, PDFs and uploads", unit: "GB", step: 1 },
+  { g: "Storage and data", k: "transferGb", label: "Data sent to users", help: "Downloaded each month", unit: "GB", step: 1 },
+];
+const GROUP_ICON = { Visits: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>', Database: ICONS.database, "Backend code": ICONS.api, "Storage and data": ICONS.storage };
+const ADV = [
+  { k: "staticRequestsPerSession", label: "Website files per visit", help: "Pages, scripts and images per visit", step: 1 },
+  { k: "cosmosRuPerRead", label: "Cosmos DB units per read", help: "Azure request units for one read", step: 0.5 },
+  { k: "cosmosRuPerWrite", label: "Cosmos DB units per write", help: "Azure request units for one write", step: 0.5 },
+  { k: "cloudRunVcpu", label: "Cloud Run vCPU", help: "Cores per Cloud Run instance", select: [1, 2, 4] },
+  { k: "swaPlan", label: "Static Web Apps plan", help: "Azure: Free, or Standard (monthly fee)", select: ["free", "standard"], text: true },
+];
+const SUB = {
+  "api:containers": [
+    { k: "containerCount", label: "Containers running", help: "Copies running all month", step: 1 },
+    { k: "containerVcpu", label: "vCPU per container", help: "Processor cores each", select: [0.25, 0.5, 1, 2, 4] },
+    { k: "containerMemGb", label: "Memory per container", help: "Memory each", unit: "GB", select: [0.5, 1, 2, 4, 8] },
+  ],
+  "api:server": [
+    { k: "serverSize", label: "Server size", help: "Closest match on each cloud", text: true, tiers: true, wide: true },
+    { k: "serverCount", label: "Servers running", help: "All month (730 hours)", step: 1 },
+  ],
+  "monitoring:on": [{ k: "logsGb", label: "Logs collected", help: "Per month", unit: "GB", step: 1 }],
+  "queue:on": [
+    { k: "queueMessages", label: "Messages", help: "Per month", step: 1000 },
+    { k: "messageKb", label: "Message size", help: "Size of one message", unit: "KB", step: 1 },
+  ],
+};
+const ONLY_FOR = { durationMs: ["api", "functions"], memoryMb: ["api", "functions"], cloudRunVcpu: ["api", "functions"],
+  readsPerRequest: ["database", "nosql"], writesPerRequest: ["database", "nosql"], cosmosRuPerRead: ["database", "nosql"], cosmosRuPerWrite: ["database", "nosql"] };
+const relevant = (f) => !ONLY_FOR[f.k] || chosenOption(ONLY_FOR[f.k][0], state.workload).id === ONLY_FOR[f.k][1];
+
+function fieldHtml(f) {
+  const v = state.workload[f.k];
+  const ctl = f.select
+    ? `<select data-w="${f.k}" ${f.text ? 'data-text="1"' : ""} aria-label="${esc(f.label)}">${f.select.map((o) => `<option value="${esc(o)}" ${String(o) === String(v) ? "selected" : ""}>${esc(f.labels?.[o] ?? o)}</option>`).join("")}</select>`
+    : `<input data-w="${f.k}" type="number" min="0" step="${f.step}" value="${v}" aria-label="${esc(f.label)}">`;
+  return `<label class="field${f.wide ? " wide" : ""}"><span class="f-text"><span class="f-name">${esc(f.label)}</span>${f.help ? `<span class="f-help">${esc(f.help)}</span>` : ""}</span><span class="f-ctl">${ctl}<span class="f-unit">${esc(f.unit || "")}</span></span></label>`;
+}
+function renderPicker() {
+  const parts = COMPONENTS.filter((c) => OPTIONS[c.id].length > 1);
+  $("svcCount").textContent = `Services in use (${activeParts().length} active)`;
+  $("picker").innerHTML = parts.map((c) => {
+    const cur = chosenOption(c.id, state.workload);
+    const opts = OPTIONS[c.id].map((o) => `<option value="${o.id}" ${o.id === cur.id ? "selected" : ""}>${esc(o.label)}</option>`).join("");
+    const svcs = cur.services ? PROVIDERS.map((p) => `${NAMES[p]}: ${esc(cur.services[p])}`).join(" · ") : "Not added to the estimate";
+    const sub = (SUB[`${c.id}:${cur.id}`] || []).map((f) => {
+      if (f.tiers) f = { ...f, select: (snap?.compute || []).map((t) => t.id), labels: Object.fromEntries((snap?.compute || []).map((t) => [t.id, t.label])) };
+      return fieldHtml(f);
+    }).join("");
+    return `<div class="pick">
+      <label class="pick-name" for="pk-${c.id}"><i style="background:var(--c-${c.id})"></i>${esc(c.plain)}${c.optional ? ' <span class="opt">optional</span>' : ""}</label>
+      <select class="choice" id="pk-${c.id}" data-choice="${c.id}">${opts}</select>
+      <div class="pick-svcs">${svcs}</div>
+      ${sub ? `<div class="sub-fields">${sub}</div>` : ""}
+    </div>`;
+  }).join("");
+}
+function renderSettings() {
+  renderPicker();
+  const groups = [...new Set(FIELDS.map((f) => f.g))];
+  $("wf").innerHTML = groups.map((g) => {
+    const fs = FIELDS.filter((f) => f.g === g && relevant(f));
+    return fs.length ? `<div class="set-group"><h3>${`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${GROUP_ICON[g] || ""}</svg>`}${esc(g)}</h3>${fs.map(fieldHtml).join("")}</div>` : "";
+  }).join("");
+  $("wfAdv").innerHTML = ADV.filter(relevant).map(fieldHtml).join("");
+  $("applyFree").checked = state.applyFree;
+  renderUsers(); renderArch();
+}
+function renderDerived() {
+  const d = derive(state.workload);
+  const flex = flexInstanceMb(state.workload.memoryMb);
+  $("derived").innerHTML = `Per month: <b>${fmtN(d.requests)}</b> backend calls · <b>${fmtN(d.reads)}</b> reads · <b>${fmtN(d.writes)}</b> writes` +
+    (flex !== state.workload.memoryMb && chosenOption("api", state.workload).id === "functions" ? `<br>Azure Flex Consumption bills a ${flex} MB instance size.` : "");
+}
+
+/* ------------------------------ web app view ------------------------------ */
+function renderServerless() {
+  renderDerived(); renderUsers();
+  const t = serverlessTotals(state.workload, snap, { applyFree: state.applyFree });
+  const missingParts = (p) => activeParts().filter((c) => t.byProvider[p].missing[c.id]);
+  const order = rankedCards($("sCards"), t.byProvider, {
+    missingNote: (p) => `Price missing for ${missingParts(p).map((c) => serviceFor(p, c.id, state.workload)).join(", ")}`,
+  });
+
+  // Service breakdown table
+  const parts = activeParts();
+  const nComplete = order.filter((p) => !t.byProvider[p].incomplete).length;
+  const rankColor = Object.fromEntries(order.map((p, i) => [p, t.byProvider[p].incomplete ? "var(--rank2)" : RANK[nComplete <= 1 ? 0 : i === 0 ? 0 : i === nComplete - 1 ? 2 : 1][2]]));
+  const maxCell = Math.max(1e-9, ...parts.flatMap((c) => PROVIDERS.map((p) => t.byProvider[p].byComponent[c.id] || 0)));
+  $("sComp").innerHTML = `<thead><tr><th>Component</th>${PROVIDERS.map((p) => `<th>${NAMES[p]} (${money(t.byProvider[p].total)}/${perShort()})</th>`).join("")}</tr></thead><tbody>` +
+    parts.map((c) => `<tr><td><span class="comp-name"><span class="ico" style="--c:var(--c-${c.id})">${icon(c.id)}</span>${esc(c.plain)}</span></td>${PROVIDERS.map((p) => {
+      const svc = esc(serviceFor(p, c.id, state.workload));
+      if (t.byProvider[p].missing[c.id]) return `<td class="miss" title="${svc}: a price could not be found; see Detailed line-by-line"><div class="cell"><div><b>Price missing</b></div><div></div></div></td>`;
+      const v = t.byProvider[p].byComponent[c.id] || 0;
+      return `<td title="${svc}"><div class="cell"><div><b class="num">${money(v)}</b></div><div class="mini"><i style="width:${v > 0 ? Math.max(4, (v / maxCell) * 100) : 0}%;background:${rankColor[p]}"></i></div></div></td>`;
+    }).join("")}</tr>`).join("") +
+    `<tr class="total"><td>Total<span class="hide-sm"> per ${perWord()}</span></td>${PROVIDERS.map((p) => `<td class="num">${money(t.byProvider[p].total)}${t.byProvider[p].incomplete ? `<small>+ missing prices</small>` : ""}</td>`).join("")}</tr></tbody>`;
+  $("sZero").textContent = PROVIDERS.every((p) => t.byProvider[p].total < 0.005)
+    ? "At this size, all three clouds cost nothing: your app fits inside their free monthly allowances." : "";
+
+  renderUsage(t.derived);
+  renderMeterTable(t);
+  renderInsights(t, order);
+  renderArch();
+  save();
+}
+
+function renderUsage(d) {
+  const w = state.workload;
+  const tiles = [
+    ["Monthly active users", fmtN(w.users), "people"],
+    ["Visits", fmtN(d.sessions), `${w.sessionsPerUser} per user`],
+    ["Backend calls", bigNum(d.requests), `${w.requestsPerSession} per visit`],
+    ...(chosenOption("database", w).id === "nosql" ? [["Database reads", bigNum(d.reads), `${w.readsPerRequest} per call`], ["Database writes", bigNum(d.writes), `${w.writesPerRequest} per call`]] : []),
+    ...(chosenOption("api", w).id === "functions" ? [["Code running time", bigNum(d.lambdaGbSeconds), "GB-seconds"]] : []),
+    ["Website file requests", bigNum(d.staticRequests), `${w.staticRequestsPerSession} per visit`],
+    ["Data sent to users", `${fmtN(w.transferGb, 1)} GB`, "per month"],
+    ["Files stored", `${fmtN(w.objectStorageGb, 1)} GB`, chosenOption("storage", w).label],
+    ["Database size", `${fmtN(w.dbStorageGb, 1)} GB`, chosenOption("database", w).label],
+    ...(isActive("monitoring", w) ? [["Logs collected", `${fmtN(w.logsGb, 1)} GB`, "per month"]] : []),
+    ...(isActive("queue", w) ? [["Queue messages", bigNum(w.queueMessages), "per month"]] : []),
+  ];
+  $("usageTiles").innerHTML = tiles.map(([k, v, s]) => `<div class="panel tile"><div class="k">${esc(k)}</div><div class="v num">${v}</div><div class="s">${esc(s)}</div></div>`).join("");
+}
+
+function renderInsights(t, order) {
+  const parts = activeParts();
+  const ranked = order.filter((p) => !t.byProvider[p].incomplete);
+  const lo = ranked[0] || order[0], hi = ranked.at(-1) || order.at(-1);
+  const B = t.byProvider, out = [];
+  const allZero = PROVIDERS.every((p) => B[p].total < 0.005);
+  if (allZero) out.push(`All three clouds are <b>free</b> at this size; try a larger user count.`);
+  else {
+    if (B[hi].total - B[lo].total > 0.005)
+      out.push(`<b>${NAMES[lo]}</b> is cheapest. <b>${NAMES[hi]}</b> costs ${money(B[hi].total - B[lo].total)} more per ${perWord()}${B[lo].total > 0.005 ? ` (+${Math.round((B[hi].total / B[lo].total - 1) * 100)}%)` : ""}.`);
+    const top = parts.map((c) => [c, B[hi].byComponent[c.id] || 0]).sort((a, b) => b[1] - a[1]);
+    if (B[hi].total > 0.005) {
+      const [c1, v1] = top[0], [c2, v2] = top[1] || [null, 0];
+      const share = Math.round(((v1 + v2) / B[hi].total) * 100);
+      out.push(`For ${NAMES[hi]}, ${c2 && v2 > 0 ? `<b>${esc(c1.plain.toLowerCase())}</b> and <b>${esc(c2.plain.toLowerCase())}</b> make up ${share}%` : `<b>${esc(c1.plain.toLowerCase())}</b> makes up ${Math.round((v1 / B[hi].total) * 100)}%`} of the bill.`);
+    }
+    let gap = null;
+    for (const c of parts) {
+      const vals = PROVIDERS.filter((p) => !B[p].missing[c.id]).map((p) => [p, B[p].byComponent[c.id] || 0]).sort((a, b) => a[1] - b[1]);
+      if (vals.length < 2) continue;
+      const d = vals.at(-1)[1] - vals[0][1];
+      if (!gap || d > gap.d) gap = { c, d, cheap: vals[0], dear: vals.at(-1) };
+    }
+    if (gap && gap.d > 0.005) out.push(`The biggest difference is <b>${esc(gap.c.plain.toLowerCase())}</b>: ${money(gap.dear[1])} on ${NAMES[gap.dear[0]]} vs ${money(gap.cheap[1])} on ${NAMES[gap.cheap[0]]}.`);
+  }
+  for (const p of PROVIDERS) if (B[p].incomplete)
+    out.push(`${NAMES[p]}'s total leaves out ${parts.filter((c) => B[p].missing[c.id]).map((c) => esc(serviceFor(p, c.id, state.workload))).join(", ")}; that price could not be found.`);
+  if (!state.applyFree) out.push(`Free allowances are switched off, so these are full list prices.`);
+  $("insights").innerHTML = out.map((s) => `<li>${s}</li>`).join("");
+}
+
+// Plain words for each billing unit: [one, many, "per ..." phrase]
+const UNIT_WORDS = {
+  GB: ["GB sent", "GB sent", "per GB"], request: ["request", "requests", "per million requests"],
+  execution: ["run", "runs", "per million runs"], "GB-second": ["GB-second", "GB-seconds", "per GB-second"],
+  "GiB-second": ["GiB-second", "GiB-seconds", "per GiB-second"], "vCPU-second": ["vCPU-second", "vCPU-seconds", "per vCPU-second"],
+  "read unit": ["read", "reads", "per million reads"], "write unit": ["write", "writes", "per million writes"],
+  read: ["read", "reads", "per million reads"], write: ["write", "writes", "per million writes"],
+  RU: ["request unit", "request units", "per million request units"], "GB-month": ["GB stored", "GB stored", "per GB stored"],
+  MAU: ["monthly user", "monthly users", "per monthly user"], "vCPU-hour": ["vCPU-hour", "vCPU-hours", "per vCPU-hour"],
+  "GB-hour": ["GB-hour", "GB-hours", "per GB-hour"], "server-hour": ["server hour", "server hours", "per server hour"],
+  hour: ["hour", "hours", "per hour"], operation: ["operation", "operations", "per million operations"],
+  GiB: ["GiB", "GiB", "per GiB"], "app-month": ["app-month", "app-months", "per app-month"],
+};
+const words = (unit) => UNIT_WORDS[unit] || [unit, unit + "s", "per " + unit];
+const sig2 = (v) => fmtN(v, v < 10 ? 2 : 1);
+function bigNum(n) {
+  if (n >= 1e9) return `${sig2(n / 1e9)} billion`;
+  if (n >= 1e6) return `${sig2(n / 1e6)} million`;
+  return fmtN(n, n < 10 && n % 1 ? 2 : 0);
+}
+function amount(n, unit) { const w = words(unit); return `${bigNum(n)} ${n === 1 ? w[0] : w[1]}`; }
+function plainPrice(price, unit) {
+  if (price == null) return "—";
+  const sym = state.currency === "INR" ? "₹" : "$";
+  const per = words(unit)[2];
+  return `${sym}${sig(conv(price) * (per.startsWith("per million") ? 1e6 : 1))} ${per}`;
+}
+const TAG = { live: ["live", "Today's price"], cached: ["cached", "Saved price"], reference: ["reference", "Typical price"], missing: ["missing", "Not available"] };
+
+function renderMeterTable(t) {
+  document.querySelectorAll("#provSeg button").forEach((b) => b.classList.toggle("on", b.dataset.p === state.provider));
+  const p = state.provider;
+  const lines = t.lines.filter((l) => l.meter.provider === p);
+  $("phSub").textContent = `Every charge ${NAMES[p]} makes for your app: usage per month, the free amount, the price and the cost per ${perWord()}.`;
+  const parts = activeParts().filter((c) => lines.some((l) => l.meter.component === c.id));
+  const body = parts.map((c) => {
+    const rows = lines.filter((l) => l.meter.component === c.id).map((l) => {
+      const m = l.meter;
+      const tip = [l.detail, l.note, m.note].filter(Boolean).join(" · ");
+      let freeTxt;
+      if (!l.free) freeTxt = "None";
+      else if (l.billable === 0) freeTxt = `<span class="free-ok">All free</span><span class="pay-line">up to ${amount(l.free, m.unit)}</span>`;
+      else freeTxt = `First ${amount(l.free, m.unit)}<span class="pay-line">you pay for ${bigNum(l.billable)} more</span>`;
+      const costTxt = l.billable === 0 ? money(0) : l.cost == null ? `<span class="flag">Price not available</span>` : money(l.cost);
+      const tag = l.billable === 0 && l.source === "missing" ? "" : `<br><span class="pill ${TAG[l.source][0]}">${TAG[l.source][1]}</span>`;
+      return `<tr>
+        <td class="full what" title="${esc(tip)}">${esc(m.label)}</td>
+        <td class="num" data-label="Usage / month">${amount(l.qty, m.unit)}</td>
+        <td class="num" data-label="Free each month">${freeTxt}</td>
+        <td class="num" data-label="Price">${plainPrice(l.price, m.unit)}${tag}</td>
+        <td class="num" data-label="Cost / ${perWord()}"><b>${costTxt}</b></td>
+      </tr>`;
+    }).join("");
+    return `<tr class="grp"><td colspan="5"><i style="background:var(--c-${c.id})"></i>${esc(c.plain)} · ${esc(serviceFor(p, c.id, state.workload))}<span class="gsum">${t.byProvider[p].missing[c.id] ? "Price missing" : money(t.byProvider[p].byComponent[c.id])}</span></td></tr>${rows}`;
+  }).join("");
+  $("sMeters").innerHTML = `<colgroup><col class="c-what"><col class="c-use"><col class="c-free"><col class="c-price"><col class="c-cost"></colgroup>
+    <thead><tr><th>What you're charged for</th><th class="num">Usage / month</th><th class="num">Free each month</th><th class="num">Price</th><th class="num">Cost / ${perWord()}</th></tr></thead>
+    <tbody>${body}<tr class="total"><td colspan="4">Total for ${NAMES[p]} per ${perWord()}</td><td class="num">${money(t.byProvider[p].total)}</td></tr></tbody>`;
+}
+
+function renderExplain() {
+  $("explainBody").innerHTML = activeParts().map((c) => `<div class="ex-row">
+      <div>
+        <div class="ex-part"><span class="ico" style="--c:var(--c-${c.id})">${icon(c.id)}</span>${esc(c.plain)}</div>
+        <p class="ex-what">${esc(c.what)}</p>
+        <div class="ex-pay">You pay for: ${esc(chosenOption(c.id, state.workload).pays || c.pays)}</div>
+      </div>
+      <div class="ex-svcs">${PROVIDERS.map((p) => `<div class="ex-svc">
+          <div class="who">${NAMES[p]}</div>
+          <div class="nm">${esc(serviceFor(p, c.id, state.workload))}</div>
+          <div class="nt">${esc(noteFor(p, c.id, state.workload))}</div>
+        </div>`).join("")}</div>
+    </div>`).join("");
+}
+
+/* ------------------------------ servers view ------------------------------ */
+function resourceOptions(selected) {
+  const opts = snap.compute.map((c) => `<option value="${c.id}" ${c.id === selected ? "selected" : ""}>${esc(c.label)}</option>`);
+  opts.push(`<option value="${snap.storage.id}" ${snap.storage.id === selected ? "selected" : ""}>${esc(snap.storage.label)}</option>`);
+  return opts.join("");
+}
+function renderVmRows() {
+  const tb = $("vRows");
+  if (!state.lines.length) { tb.innerHTML = `<tr><td colspan="7" class="empty">Add a server or storage to start.</td></tr>`; return; }
+  tb.innerHTML = state.lines.map((line, i) => {
+    const isStorage = line.resourceId === snap.storage.id;
+    const lc = lineCost(snap, line);
+    const cells = PROVIDERS.map((p) => {
+      const c = lc[p];
+      if (c.missing) return `<td class="num" data-label="${NAMES[p]}"><span class="flag">n/a</span><span class="sub2">${esc(c.sku || "")}</span></td>`;
+      return `<td class="num" data-label="${NAMES[p]}"><b class="v">${money(c.cost)}</b><span class="sub2">${esc(c.sku)}${c.stale ? " · saved price" : ""}</span></td>`;
+    }).join("");
+    return `<tr data-i="${i}">
+      <td class="full" data-label="Resource"><select data-f="resourceId" aria-label="Resource">${resourceOptions(line.resourceId)}</select></td>
+      <td class="qty" data-label="Qty"><input data-f="qty" type="number" min="0" step="1" value="${line.qty}" aria-label="Quantity"></td>
+      <td class="amt" data-label="${isStorage ? "Storage" : "Usage"}"><input data-f="amount" type="number" min="0" step="${isStorage ? 10 : 1}" value="${line.amount}" aria-label="${isStorage ? "GB" : "Hours per month"}"><span class="u">${isStorage ? "GB" : "hrs/mo"}</span></td>
+      ${cells}
+      <td class="rm-cell"><button class="rm" data-rm="${i}" aria-label="Remove row">×</button></td>
+    </tr>`;
+  }).join("");
+}
+function renderVmSummary() {
+  const { byProvider } = totals(snap, state.lines);
+  rankedCards($("vCards"), Object.fromEntries(PROVIDERS.map((p) => [p, { total: byProvider[p].cost, incomplete: byProvider[p].incomplete }])));
+}
+function renderVm() { renderVmRows(); renderVmSummary(); save(); }
+
+function renderPrintHead() {
+  const d = new Date();
+  $("printHead").innerHTML = `<h1 style="margin:0 0 4px;font-size:20px">Cloud Cost Estimator</h1>
+    <p style="margin:0 0 14px;color:#4b5563">${state.tab === "vm" ? "Servers (VMs)" : `${fmtN(state.workload.users)} monthly active users · ${esc(ARCH.find((a) => a.id === archMatch())?.label || "Custom architecture")}`}
+    · ${state.period === "year" ? "Yearly" : "Monthly"} cost in ${state.currency} · India regions · ${d.toLocaleDateString(undefined, { dateStyle: "medium" })}</p>`;
+}
+
+function renderAll() { if (!snap) return; renderServerless(); renderVm(); }
+
+/* ------------------------------ events ------------------------------ */
+document.querySelectorAll("#modeSeg button").forEach((b) => b.onclick = () => { state.tab = b.dataset.tab; applyTopUI(); save(); });
+document.querySelectorAll(".tabbar .t").forEach((b) => b.onclick = () => { state.pane = b.dataset.pane; applyTopUI(); save(); });
+document.querySelectorAll("#curSeg button").forEach((b) => b.onclick = () => { state.currency = b.dataset.cur; applyTopUI(); renderAll(); });
+$("rate").addEventListener("input", (e) => { state.rate = Number(e.target.value) || state.rate; renderAll(); });
+$("periodSw").onclick = () => { state.period = state.period === "year" ? "month" : "year"; applyTopUI(); renderAll(); };
+$("closeAside").onclick = () => { state.asideOpen = false; applyTopUI(); save(); };
+$("openAside").onclick = () => { state.asideOpen = true; applyTopUI(); save(); };
+$("shareBtn").onclick = async () => {
+  const url = toLink();
+  try { await navigator.clipboard.writeText(url); toast("Link copied: anyone with it sees this estimate"); }
+  catch { window.prompt("Copy this link to share the estimate:", url); }
+};
+$("pdfBtn").onclick = () => { renderPrintHead(); window.print(); };
+
+function onWorkload(e) {
+  const part = e.target.dataset.choice;
+  if (part) {
+    if (e.type !== "change") return;
+    state.workload.choices = { ...state.workload.choices, [part]: e.target.value };
+    renderSettings(); renderExplain(); renderServerless();
+    $(`pk-${part}`)?.focus();
+    return;
+  }
+  const k = e.target.dataset.w; if (!k) return;
+  const raw = k === "users" ? e.target.value.replace(/[^\d.]/g, "") : e.target.value;
+  const n = Math.max(0, Number(raw) || 0);
+  state.workload[k] = e.target.dataset.text ? raw : k === "users" ? Math.round(n) : n;
+  renderServerless();
+}
+$("shell").addEventListener("input", onWorkload);
+$("shell").addEventListener("change", onWorkload);
+$("usersRange").addEventListener("input", (e) => { state.workload.users = fromSlider(+e.target.value); $("usersIn").value = fmtN(state.workload.users); renderServerless(); });
+$("usersIn").addEventListener("blur", () => { $("usersIn").value = fmtN(state.workload.users); });
+$("presets").addEventListener("click", (e) => {
+  const u = e.target.closest("[data-preset]")?.dataset.preset; if (!u) return;
+  state.workload = scaleWorkload(state.workload, +u);
+  renderSettings(); renderServerless();
+});
+$("archSel").addEventListener("change", (e) => {
+  const a = ARCH.find((x) => x.id === e.target.value); if (!a) return;
+  state.workload.choices = { ...state.workload.choices, ...a.choices };
+  renderSettings(); renderExplain(); renderServerless();
+});
+$("applyFree").onchange = (e) => { state.applyFree = e.target.checked; renderServerless(); };
+$("resetW").onclick = () => { state.workload = freshWorkload(); state.applyFree = true; renderSettings(); renderExplain(); renderServerless(); };
+document.querySelectorAll("#provSeg button").forEach((b) => b.onclick = () => { state.provider = b.dataset.p; renderServerless(); });
+
+$("vRows").addEventListener("change", (e) => {
+  const tr = e.target.closest("tr[data-i]"); const f = e.target.dataset.f;
+  if (!tr || !f) return;
+  const line = state.lines[+tr.dataset.i];
+  if (f === "resourceId") {
+    const toS = e.target.value === snap.storage.id, wasS = line.resourceId === snap.storage.id;
+    if (toS !== wasS) line.amount = toS ? 100 : HOURS_PER_MONTH;
+    line.resourceId = e.target.value;
+  } else line[f] = Math.max(0, Number(e.target.value) || 0);
+  renderVm();
+});
+$("vRows").addEventListener("input", (e) => {
+  const tr = e.target.closest("tr[data-i]"); const f = e.target.dataset.f;
+  if (!tr || !f || f === "resourceId") return;
+  state.lines[+tr.dataset.i][f] = Math.max(0, Number(e.target.value) || 0);
+  const lc = lineCost(snap, state.lines[+tr.dataset.i]);
+  [...tr.querySelectorAll("td.num")].forEach((td, k) => { const c = lc[PROVIDERS[k]]; if (!c.missing) td.querySelector(".v").textContent = money(c.cost); });
+  renderVmSummary(); save();
+});
+$("vRows").addEventListener("click", (e) => { const i = e.target.dataset.rm; if (i == null) return; state.lines.splice(+i, 1); renderVm(); });
+$("addServer").onclick = () => { state.lines.push({ resourceId: snap.compute[1]?.id || snap.compute[0].id, qty: 1, amount: HOURS_PER_MONTH }); renderVm(); };
+$("addStorage").onclick = () => { state.lines.push({ resourceId: snap.storage.id, qty: 1, amount: 100 }); renderVm(); };
+window.addEventListener("beforeprint", renderPrintHead);
+
+/* ------------------------------ boot ------------------------------ */
+async function boot() {
+  // On small screens the sidebar sits above the estimate, so start its sections folded.
+  if (matchMedia("(max-width: 1020px)").matches) $("accServices").open = false;
+  applyTopUI(); renderSettings();
+  try {
+    const res = await fetch(API, { cache: "no-cache" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    snap = await res.json();
+  } catch (err) {
+    $("status").textContent = "Prices unavailable";
+    const b = $("banner");
+    b.textContent = `Couldn't load prices from ${API} (${err.message}). Run "npm run refresh" to create public/prices.json, then "npm run dev" (or deploy).`;
+    b.classList.add("show");
+    return;
+  }
+  const ids = new Set([...snap.compute.map((c) => c.id), snap.storage.id]);
+  state.lines = state.lines.filter((l) => ids.has(l.resourceId));
+  if (!state.rate) state.rate = snap.usdToInr || 85;
+  if (location.hash.startsWith("#s=")) history.replaceState(null, "", location.pathname);
+  renderStatus(); applyTopUI(); renderSettings(); renderExplain(); renderAll();
+}
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# The whole app is static files in ./public, including prices.json,
+# which `npm run refresh` (or the daily GitHub Action) rewrites.
+# No Worker code, storage or secrets are needed on Cloudflare.
+name = "cloud-cost-estimator"
+compatibility_date = "2025-06-01"
+
+[assets]
+directory = "./public"

@@ -1,0 +1,656 @@
+{
+ "version": 3,
+ "fetchedAt": "2026-12-18T07:57:43.990Z",
+ "currency": "USD",
+ "usdToInr": 92.91,
+ "pricing": "On-demand / pay-as-you-go list prices",
+ "sources": {
+  "aws": "AWS Price List Bulk files (public)",
+  "azure": "Azure Retail Prices API (public)",
+  "gcp": "Google Cloud Billing Catalog API"
+ },
+ "regions": {
+  "aws": {
+   "code": "ap-south-1",
+   "label": "Asia Pacific (Mumbai)"
+  },
+  "azure": {
+   "code": "centralindia",
+   "label": "Central India (Pune)"
+  },
+  "gcp": {
+   "code": "asia-south1",
+   "label": "Mumbai"
+  }
+ },
+ "compute": [
+  {
+   "id": "burst-2-4",
+   "label": "Burstable · 2 vCPU / 4 GB",
+   "vcpu": 2,
+   "ramGb": 4,
+   "unit": "hour",
+   "providers": {
+    "aws": {
+     "sku": "t3.medium",
+     "price": 0.0448,
+     "ok": true,
+     "unit": "Hrs",
+     "detail": "$0.0448 per On Demand Linux t3.medium Instance Hour",
+     "asOf": "2026-12-18T07:57:43.990Z"
+    },
+    "azure": {
+     "sku": "Standard_B2s",
+     "price": 0.0448,
+     "ok": true,
+     "detail": "Virtual Machines BS Series",
+     "asOf": "2026-12-18T07:57:43.990Z"
+    },
+    "gcp": {
+     "sku": "e2-medium",
+     "price": 0.04024218,
+     "ok": true,
+     "detail": "1 × E2 Instance Core running in Mumbai + 4 GiB × E2 Instance Ram running in Mumbai",
+     "asOf": "2026-12-16T08:19:28.938Z",
+     "stale": true,
+     "staleSince": "2026-12-16T08:19:28.938Z",
+     "error": "GCP_API_KEY is not set"
+    }
+   }
+  },
+  {
+   "id": "gp-2-8",
+   "label": "General purpose · 2 vCPU / 8 GB",
+   "vcpu": 2,
+   "ramGb": 8,
+   "unit": "hour",
+   "providers": {
+    "aws": {
+     "sku": "m6i.large",
+     "price": 0.101,
+     "ok": true,
+     "unit": "Hrs",
+     "detail": "$0.101 per On Demand Linux m6i.large Instance Hour",
+     "asOf": "2026-12-18T07:57:43.990Z"
+    },
+    "azure": {
+     "sku": "Standard_D2s_v5",
+     "price": 0.101,
+     "ok": true,
+     "detail": "Virtual Machines Dsv5 Series",
+     "asOf": "2026-12-18T07:57:43.990Z"
+    },
+    "gcp": {
+     "sku": "n2-standard-2",
+     "price": 0.116644,
+     "ok": true,
+     "detail": "2 × N2 Instance Core running in Mumbai + 8 GiB × N2 Instance Ram running in Mumbai",
+     "asOf": "2026-12-16T08:19:28.938Z",
+     "stale": true,
+     "staleSince": "2026-12-16T08:19:28.938Z",
+     "error": "GCP_API_KEY is not set"
+    }
+   }
+  },
+  {
+   "id": "gp-4-16",
+   "label": "General purpose · 4 vCPU / 16 GB",
+   "vcpu": 4,
+   "ramGb": 16,
+   "unit": "hour",
+   "providers": {
+    "aws": {
+     "sku": "m6i.xlarge",
+     "price": 0.202,
+     "ok": true,
+     "unit": "Hrs",
+     "detail": "$0.202 per On Demand Linux m6i.xlarge Instance Hour",
+     "asOf": "2026-12-18T07:57:43.990Z"
+    },
+    "azure": {
+     "sku": "Standard_D4s_v5",
+     "price": 0.202,
+     "ok": true,
+     "detail": "Virtual Machines Dsv5 Series",
+     "asOf": "2026-12-18T07:57:43.990Z"
+    },
+    "gcp": {
+     "sku": "n2-standard-4",
+     "price": 0.233288,
+     "ok": true,
+     "detail": "4 × N2 Instance Core running in Mumbai + 16 GiB × N2 Instance Ram running in Mumbai",
+     "asOf": "2026-12-16T08:19:28.938Z",
+     "stale": true,
+     "staleSince": "2026-12-16T08:19:28.938Z",
+     "error": "GCP_API_KEY is not set"
+    }
+   }
+  },
+  {
+   "id": "gp-8-32",
+   "label": "General purpose · 8 vCPU / 32 GB",
+   "vcpu": 8,
+   "ramGb": 32,
+   "unit": "hour",
+   "providers": {
+    "aws": {
+     "sku": "m6i.2xlarge",
+     "price": 0.404,
+     "ok": true,
+     "unit": "Hrs",
+     "detail": "$0.404 per On Demand Linux m6i.2xlarge Instance Hour",
+     "asOf": "2026-12-18T07:57:43.990Z"
+    },
+    "azure": {
+     "sku": "Standard_D8s_v5",
+     "price": 0.404,
+     "ok": true,
+     "detail": "Virtual Machines Dsv5 Series",
+     "asOf": "2026-12-18T07:57:43.990Z"
+    },
+    "gcp": {
+     "sku": "n2-standard-8",
+     "price": 0.466576,
+     "ok": true,
+     "detail": "8 × N2 Instance Core running in Mumbai + 32 GiB × N2 Instance Ram running in Mumbai",
+     "asOf": "2026-12-16T08:19:28.938Z",
+     "stale": true,
+     "staleSince": "2026-12-16T08:19:28.938Z",
+     "error": "GCP_API_KEY is not set"
+    }
+   }
+  }
+ ],
+ "storage": {
+  "id": "object-std",
+  "label": "Object storage · standard tier",
+  "unit": "GB-month",
+  "providers": {
+   "aws": {
+    "sku": "S3 Standard",
+    "price": 0.025,
+    "ok": true,
+    "unit": "GB-Mo",
+    "detail": "$0.025 per GB - first 50 TB / month of storage used",
+    "asOf": "2026-12-18T07:57:43.990Z"
+   },
+   "azure": {
+    "sku": "Blob Hot LRS",
+    "price": 0.02,
+    "ok": true,
+    "detail": "General Block Blob v2",
+    "matches": 6,
+    "asOf": "2026-12-18T07:57:43.990Z"
+   },
+   "gcp": {
+    "sku": "Cloud Storage Standard",
+    "price": 0.023,
+    "ok": true,
+    "unit": "GiBy.mo",
+    "detail": "Standard Storage Mumbai",
+    "asOf": "2026-12-16T08:19:28.938Z",
+    "stale": true,
+    "staleSince": "2026-12-16T08:19:28.938Z",
+    "error": "GCP_API_KEY is not set"
+   }
+  }
+ },
+ "meters": {
+  "aws.cf.transfer": {
+   "sku": "CloudFront data transfer out (India)",
+   "price": 0.109,
+   "ok": true,
+   "unit": "GB",
+   "detail": "$0.109 per GB - first 10 TB / month data transfer out (India)",
+   "live": true,
+   "asOf": "2026-12-18T07:57:43.990Z"
+  },
+  "aws.cf.requests": {
+   "sku": "CloudFront HTTPS requests",
+   "price": 0.0000012,
+   "ok": true,
+   "unit": "Requests",
+   "detail": "$0.0120 per 10,000 HTTPS Requests (India)",
+   "live": true,
+   "asOf": "2026-12-18T07:57:43.990Z"
+  },
+  "aws.apigw.requests": {
+   "sku": "API Gateway HTTP API requests",
+   "price": 0.00000105,
+   "ok": true,
+   "unit": "Requests",
+   "detail": "$1.05/million requests - API Gateway HTTP API (first 300 million)",
+   "live": true,
+   "asOf": "2026-12-18T07:57:43.990Z"
+  },
+  "aws.lambda.requests": {
+   "sku": "Lambda requests",
+   "price": 2e-7,
+   "ok": true,
+   "unit": "Request",
+   "detail": "AWS Lambda - Total Requests - Asia Pacific (Mumbai)",
+   "live": true,
+   "asOf": "2026-12-18T07:57:43.990Z"
+  },
+  "aws.lambda.gbs": {
+   "sku": "Lambda compute (x86)",
+   "price": 0.0000166667,
+   "ok": true,
+   "unit": "Lambda-GB-Second",
+   "detail": "AWS Lambda - Total Compute - Asia Pacific (Mumbai)-Tier-1",
+   "live": true,
+   "asOf": "2026-12-18T07:57:43.990Z"
+  },
+  "aws.ddb.reads": {
+   "sku": "DynamoDB on-demand reads",
+   "price": 1.425e-7,
+   "ok": true,
+   "unit": "ReadRequestUnits",
+   "detail": "$0.1425 per million read request units (Asia Pacific (India))",
+   "live": true,
+   "asOf": "2026-12-18T07:57:43.990Z"
+  },
+  "aws.ddb.writes": {
+   "sku": "DynamoDB on-demand writes",
+   "price": 7.1e-7,
+   "ok": true,
+   "unit": "WriteRequestUnits",
+   "detail": "$0.71 per million write request units (Asia Pacific (India))",
+   "live": true,
+   "asOf": "2026-12-18T07:57:43.990Z"
+  },
+  "aws.ddb.storage": {
+   "sku": "DynamoDB storage",
+   "price": 0.285,
+   "ok": true,
+   "unit": "GB-Mo",
+   "detail": "$0.285 per GB-Month of storage used beyond first 25 free GB-Months",
+   "live": true,
+   "asOf": "2026-12-18T07:57:43.990Z"
+  },
+  "aws.s3.storage": {
+   "sku": "S3 Standard storage",
+   "price": 0.025,
+   "ok": true,
+   "unit": "GB-Mo",
+   "detail": "$0.025 per GB - first 50 TB / month of storage used",
+   "live": true,
+   "asOf": "2026-12-18T07:57:43.990Z"
+  },
+  "aws.cognito.mau": {
+   "sku": "Cognito Essentials MAU",
+   "price": null,
+   "ok": false,
+   "error": "No live source; using reference or your entry",
+   "live": false
+  },
+  "azure.swa.plan": {
+   "sku": "Static Web Apps plan",
+   "price": null,
+   "ok": false,
+   "error": "No live source; using reference or your entry",
+   "live": false
+  },
+  "azure.bandwidth": {
+   "sku": "Internet data transfer out",
+   "price": 0.12,
+   "ok": true,
+   "detail": "Rtn Preference: MGN · Standard Data Transfer Out (1 GB)",
+   "live": true,
+   "asOf": "2026-12-18T07:57:43.990Z"
+  },
+  "azure.func.executions": {
+   "sku": "Functions executions (on demand)",
+   "price": 4e-7,
+   "ok": true,
+   "detail": "Flex Consumption · On Demand Total Executions (10)",
+   "live": true,
+   "asOf": "2026-12-18T07:57:43.990Z"
+  },
+  "azure.func.gbs": {
+   "sku": "Functions execution time (on demand)",
+   "price": 0.000037,
+   "ok": true,
+   "detail": "Flex Consumption · On Demand Execution Time (1 GB Second)",
+   "live": true,
+   "asOf": "2026-12-18T07:57:43.990Z"
+  },
+  "azure.cosmos.ru": {
+   "sku": "Cosmos DB serverless request units",
+   "price": 2.8499999999999997e-7,
+   "ok": true,
+   "detail": "Azure Cosmos DB serverless · 1M RUs (1M)",
+   "live": true,
+   "asOf": "2026-12-18T07:57:43.990Z"
+  },
+  "azure.cosmos.storage": {
+   "sku": "Cosmos DB transactional storage",
+   "price": 0.285,
+   "ok": true,
+   "detail": "Azure Cosmos DB · Data Stored (1 GB/Month)",
+   "matches": 3,
+   "live": true,
+   "asOf": "2026-12-18T07:57:43.990Z"
+  },
+  "azure.blob.storage": {
+   "sku": "Blob Hot LRS storage",
+   "price": 0.02,
+   "ok": true,
+   "detail": "General Block Blob v2",
+   "matches": 6,
+   "live": true,
+   "asOf": "2026-12-18T07:57:43.990Z"
+  },
+  "azure.entra.mau": {
+   "sku": "Entra External ID MAU",
+   "price": 0.01625,
+   "ok": true,
+   "detail": "Microsoft Entra External ID · Core Monthly Active Users (1/Month)",
+   "live": true,
+   "asOf": "2026-12-18T07:57:43.990Z"
+  },
+  "gcp.hosting.transfer": {
+   "sku": "Firebase Hosting data transfer",
+   "price": null,
+   "ok": false,
+   "error": "No live source; using reference or your entry",
+   "live": false
+  },
+  "gcp.run.requests": {
+   "sku": "Cloud Run requests",
+   "price": 4e-7,
+   "ok": true,
+   "unit": "count",
+   "detail": "Requests",
+   "live": true,
+   "asOf": "2026-12-16T08:19:28.938Z",
+   "stale": true,
+   "staleSince": "2026-12-16T08:19:28.938Z",
+   "error": "GCP_API_KEY is not set"
+  },
+  "gcp.run.cpu": {
+   "sku": "Cloud Run CPU (request-based)",
+   "price": 0.000024,
+   "ok": true,
+   "unit": "s",
+   "detail": "Services CPU (Request-based billing)",
+   "live": true,
+   "asOf": "2026-12-16T08:19:28.938Z",
+   "stale": true,
+   "staleSince": "2026-12-16T08:19:28.938Z",
+   "error": "GCP_API_KEY is not set"
+  },
+  "gcp.run.memory": {
+   "sku": "Cloud Run memory (request-based)",
+   "price": 0.0000025,
+   "ok": true,
+   "unit": "GiBy.s",
+   "detail": "Services Memory (Request-based billing)",
+   "live": true,
+   "asOf": "2026-12-16T08:19:28.938Z",
+   "stale": true,
+   "staleSince": "2026-12-16T08:19:28.938Z",
+   "error": "GCP_API_KEY is not set"
+  },
+  "gcp.fs.reads": {
+   "sku": "Firestore document reads",
+   "price": 3.5e-7,
+   "ok": true,
+   "unit": "count",
+   "detail": "Cloud Firestore Read Ops Mumbai (with free tier)",
+   "live": true,
+   "asOf": "2026-12-16T08:19:28.938Z",
+   "stale": true,
+   "staleSince": "2026-12-16T08:19:28.938Z",
+   "error": "GCP_API_KEY is not set"
+  },
+  "gcp.fs.writes": {
+   "sku": "Firestore document writes",
+   "price": 0.00000104,
+   "ok": true,
+   "unit": "count",
+   "detail": "Cloud Firestore Entity Writes Mumbai",
+   "live": true,
+   "asOf": "2026-12-16T08:19:28.938Z",
+   "stale": true,
+   "staleSince": "2026-12-16T08:19:28.938Z",
+   "error": "GCP_API_KEY is not set"
+  },
+  "gcp.fs.storage": {
+   "sku": "Firestore stored data",
+   "price": 0.104,
+   "ok": true,
+   "unit": "GiBy.mo",
+   "detail": "Cloud Firestore Point-in-time Recovery Storage Mumbai",
+   "live": true,
+   "asOf": "2026-12-16T08:19:28.938Z",
+   "stale": true,
+   "staleSince": "2026-12-16T08:19:28.938Z",
+   "error": "GCP_API_KEY is not set"
+  },
+  "gcp.gcs.storage": {
+   "sku": "Cloud Storage Standard",
+   "price": 0.023,
+   "ok": true,
+   "unit": "GiBy.mo",
+   "detail": "Standard Storage Mumbai",
+   "live": true,
+   "asOf": "2026-12-16T08:19:28.938Z",
+   "stale": true,
+   "staleSince": "2026-12-16T08:19:28.938Z",
+   "error": "GCP_API_KEY is not set"
+  },
+  "gcp.auth.mau": {
+   "sku": "Firebase Authentication MAU",
+   "price": null,
+   "ok": false,
+   "error": "No live source; using reference or your entry",
+   "live": false
+  },
+  "aws.fargate.vcpu": {
+   "sku": "Fargate vCPU (Linux, x86)",
+   "price": 0.04256,
+   "ok": true,
+   "unit": "hours",
+   "detail": "AWS Fargate - vCPU  - Asia Pacific (Mumbai)",
+   "live": true,
+   "asOf": "2026-12-18T07:57:43.990Z"
+  },
+  "aws.fargate.mem": {
+   "sku": "Fargate memory",
+   "price": 0.004655,
+   "ok": true,
+   "unit": "hours",
+   "detail": "AWS Fargate - Memory  - Asia Pacific (Mumbai)",
+   "live": true,
+   "asOf": "2026-12-18T07:57:43.990Z"
+  },
+  "azure.aca.vcpu": {
+   "sku": "Container Apps vCPU (active)",
+   "price": 0.000024,
+   "ok": true,
+   "detail": "Azure Container Apps · Standard vCPU Active Usage (1 Second)",
+   "live": true,
+   "asOf": "2026-12-18T07:57:43.990Z"
+  },
+  "azure.aca.mem": {
+   "sku": "Container Apps memory (active)",
+   "price": 0.000003,
+   "ok": true,
+   "detail": "Azure Container Apps · Standard Memory Active Usage (1 GiB Second)",
+   "live": true,
+   "asOf": "2026-12-18T07:57:43.990Z"
+  },
+  "azure.aca.requests": {
+   "sku": "Container Apps requests",
+   "price": 4.0000000000000003e-7,
+   "ok": true,
+   "detail": "Azure Container Apps · Standard Requests (1M)",
+   "live": true,
+   "asOf": "2026-12-18T07:57:43.990Z"
+  },
+  "gcp.runinst.cpu": {
+   "sku": "Cloud Run CPU (instance-based)",
+   "price": null,
+   "ok": false,
+   "error": "GCP_API_KEY is not set",
+   "live": true
+  },
+  "gcp.runinst.mem": {
+   "sku": "Cloud Run memory (instance-based)",
+   "price": null,
+   "ok": false,
+   "error": "GCP_API_KEY is not set",
+   "live": true
+  },
+  "aws.server": {
+   "sku": "EC2 server (Linux, on-demand)",
+   "price": null,
+   "ok": false,
+   "fromCompute": true,
+   "note": "Uses the server prices from the Virtual machines tab"
+  },
+  "azure.server": {
+   "sku": "Virtual Machine (Linux, pay-as-you-go)",
+   "price": null,
+   "ok": false,
+   "fromCompute": true,
+   "note": "Uses the server prices from the Virtual machines tab"
+  },
+  "gcp.server": {
+   "sku": "Compute Engine VM (on-demand)",
+   "price": null,
+   "ok": false,
+   "fromCompute": true,
+   "note": "Uses the server prices from the Virtual machines tab"
+  },
+  "aws.rds.instance": {
+   "sku": "RDS PostgreSQL db.t4g.small (Single-AZ)",
+   "price": 0.042,
+   "ok": true,
+   "unit": "Hrs",
+   "detail": "$ 0.042 per RDS db.t4g.small Single-AZ unused capacity reservation hour (or partial hour) for PostgreSQL",
+   "live": true,
+   "asOf": "2026-12-18T07:57:43.990Z"
+  },
+  "aws.rds.storage": {
+   "sku": "RDS gp3 storage",
+   "price": 0.131,
+   "ok": true,
+   "unit": "GB-Mo",
+   "detail": "$0.131 per GB-month of provisioned GP3 storage running PostgreSQL",
+   "live": true,
+   "asOf": "2026-12-18T07:57:43.990Z"
+  },
+  "azure.pg.instance": {
+   "sku": "PostgreSQL Flexible Server B1ms",
+   "price": 0.0245,
+   "ok": true,
+   "detail": "Azure Database for PostgreSQL Flexible Server Burstable BS Series Compute · B1MS (1 Hour)",
+   "live": true,
+   "asOf": "2026-12-18T07:57:43.990Z"
+  },
+  "azure.pg.storage": {
+   "sku": "PostgreSQL Flexible Server storage",
+   "price": 0.131,
+   "ok": true,
+   "detail": "Azure Database for PostgreSQL Flex Server Storage · Storage Data Stored (1 GB/Month)",
+   "live": true,
+   "asOf": "2026-12-18T07:57:43.990Z"
+  },
+  "gcp.sql.cpu": {
+   "sku": "Cloud SQL PostgreSQL vCPU (zonal)",
+   "price": null,
+   "ok": false,
+   "error": "GCP_API_KEY is not set",
+   "live": true
+  },
+  "gcp.sql.ram": {
+   "sku": "Cloud SQL PostgreSQL memory (zonal)",
+   "price": null,
+   "ok": false,
+   "error": "GCP_API_KEY is not set",
+   "live": true
+  },
+  "gcp.sql.storage": {
+   "sku": "Cloud SQL storage (SSD)",
+   "price": null,
+   "ok": false,
+   "error": "GCP_API_KEY is not set",
+   "live": true
+  },
+  "aws.s3ia.storage": {
+   "sku": "S3 Standard-IA storage",
+   "price": 0.0138,
+   "ok": true,
+   "unit": "GB-Mo",
+   "detail": "$0.0138 per GB-Month of storage used in Standard-Infrequent Access",
+   "live": true,
+   "asOf": "2026-12-18T07:57:43.990Z"
+  },
+  "azure.blobcool.storage": {
+   "sku": "Blob Cool LRS storage",
+   "price": 0.011,
+   "ok": true,
+   "detail": "Blob Storage · Cool LRS Data Stored (1 GB/Month)",
+   "matches": 3,
+   "live": true,
+   "asOf": "2026-12-18T07:57:43.990Z"
+  },
+  "gcp.nearline.storage": {
+   "sku": "Cloud Storage Nearline",
+   "price": null,
+   "ok": false,
+   "error": "GCP_API_KEY is not set",
+   "live": true
+  },
+  "aws.cwlogs": {
+   "sku": "CloudWatch Logs ingestion",
+   "price": 0.67,
+   "ok": true,
+   "unit": "GB",
+   "detail": "$0.67 per GB custom log data ingested in Standard log class - Asia Pacific (Mumbai)",
+   "live": true,
+   "asOf": "2026-12-18T07:57:43.990Z"
+  },
+  "azure.logs": {
+   "sku": "Log Analytics ingestion (Analytics Logs)",
+   "price": 3.22,
+   "ok": true,
+   "detail": "Log Analytics · Analytics Logs Data Ingestion (1 GB)",
+   "live": true,
+   "asOf": "2026-12-18T07:57:43.990Z"
+  },
+  "gcp.logging": {
+   "sku": "Cloud Logging storage",
+   "price": null,
+   "ok": false,
+   "error": "GCP_API_KEY is not set",
+   "live": true
+  },
+  "aws.sqs": {
+   "sku": "SQS standard queue requests",
+   "price": 4e-7,
+   "ok": true,
+   "unit": "Requests",
+   "detail": "$0.40 per million Amazon SQS standard requests in Tier1 in Asia Pacific (Mumbai)",
+   "live": true,
+   "asOf": "2026-12-18T07:57:43.990Z"
+  },
+  "azure.servicebus": {
+   "sku": "Service Bus Basic operations",
+   "price": 5.0000000000000004e-8,
+   "ok": true,
+   "detail": "Service Bus · Basic Messaging Operations (1M)",
+   "live": true,
+   "asOf": "2026-12-18T07:57:43.990Z"
+  },
+  "gcp.pubsub": {
+   "sku": "Pub/Sub message delivery",
+   "price": null,
+   "ok": false,
+   "error": "GCP_API_KEY is not set",
+   "live": true
+  }
+ }
+}
