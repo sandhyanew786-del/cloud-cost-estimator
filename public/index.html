@@ -28,32 +28,52 @@
   /* ---------------- top bar ---------------- */
   .topbar { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px);
             border-bottom: 1px solid var(--line); }
-  .topbar-in { max-width: 1440px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; white-space: nowrap; }
+  .topbar-in { max-width: 1440px; margin: 0 auto; padding: 10px 24px; display: flex; align-items: center; gap: 12px; flex-wrap: nowrap; }
+  .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 18px; white-space: nowrap; flex: none; }
   .brand svg { color: var(--accent); }
-  .mode { display: inline-flex; background: var(--soft); border-radius: 10px; padding: 3px; margin-left: 8px; }
-  .mode button { border: 0; background: none; padding: 6px 14px; border-radius: 8px; cursor: pointer; color: var(--muted); font-weight: 600; font-size: 14px; }
+  .mode { display: inline-flex; background: var(--soft); border-radius: 10px; padding: 3px; margin-left: 6px; flex: none; }
+  .mode button { border: 0; background: none; padding: 6px 11px; white-space: nowrap; border-radius: 8px; cursor: pointer; color: var(--muted); font-weight: 600; font-size: 14px; }
   .mode button.on { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
   .spacer { flex: 1; }
-  .tools { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-  .region { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; font-size: 14px; color: var(--text); background: var(--card); cursor: pointer; font: inherit; max-width: 240px; }
+  .tools { display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; min-width: 0; }
+  .region { width: 100%; display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; font-size: 14px; color: var(--text); background: var(--card); cursor: pointer; font: inherit; font-weight: 600; max-width: 250px; min-width: 0; }
+  .region .chev { flex: none; color: var(--muted); }
+  .region-wrap { flex: 0 1 auto; min-width: 130px; }
+  .cur, .period, .tools .btn { flex: none; }
   .region span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .region:hover { border-color: var(--accent); }
-  .region-wrap { position: relative; }
-  .region-pop { position: absolute; top: calc(100% + 8px); left: 0; z-index: 50; width: min(440px, 92vw); padding: 18px 18px 14px; box-shadow: 0 12px 40px rgba(0,0,0,.25); }
-  .region-pop[hidden] { display: none; }
-  .region-pop h3 { margin: 0 0 4px; font-size: 16px; }
-  .region-pop .sub { margin: 0 0 12px; color: var(--muted); font-size: 13px; line-height: 1.45; }
-  .region-pop label.rp { display: block; margin-bottom: 10px; font-size: 13px; font-weight: 600; }
-  .region-pop label.rp select { display: block; width: 100%; margin-top: 4px; font-weight: 500; }
-  .region-pop .rp-note { display: block; font-weight: 400; color: var(--muted); font-size: 12px; margin-top: 3px; min-height: 0; }
-  .region-pop .rp-grid { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 4px; }
-  .region-pop .rp-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 6px; }
+  /* Regions: centred dialog over a dimmed backdrop */
+  .scrim { position: fixed; inset: 0; z-index: 60; background: rgba(2, 6, 23, .55); backdrop-filter: blur(2px); display: grid; place-items: center; padding: 20px; }
+  .scrim[hidden] { display: none; }
+  .region-pop { width: min(680px, 100%); max-height: calc(100vh - 40px); overflow: auto; padding: 0; box-shadow: 0 24px 70px rgba(0,0,0,.35); }
+  .rp-head { display: flex; align-items: flex-start; gap: 12px; padding: 20px 22px 16px; border-bottom: 1px solid var(--line); }
+  .rp-head svg.globe { color: var(--accent); flex: none; margin-top: 3px; }
+  .rp-head h3 { margin: 0; font-size: 18px; }
+  .rp-head p { margin: 3px 0 0; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+  .rp-head .x { margin-left: auto; }
+  .rp-body { padding: 18px 22px 6px; }
+  .rp-sec { margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .rp-loc select { width: 100%; height: 42px; font-weight: 600; }
+  .rp-help { margin: 6px 0 18px; font-size: 12.5px; color: var(--muted); }
+  .rp-grid { border-top: 1px solid var(--line); padding-top: 16px; }
+  .rp-row { display: grid; grid-template-columns: 130px minmax(0, 1fr) 190px; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .rp-row .pname { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14.5px; }
+  .rp-row .pname i { width: 10px; height: 10px; border-radius: 50%; }
+  .rp-row select { width: 100%; height: 40px; }
+  .rp-badge { justify-self: end; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; white-space: nowrap; border: 1px solid var(--line); color: var(--muted); }
+  .rp-badge.match { color: var(--good); border-color: color-mix(in srgb, var(--good) 45%, transparent); background: color-mix(in srgb, var(--good) 12%, transparent); }
+  .rp-badge.near { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  .rp-badge:empty { display: none; }
+  .rp-foot { display: flex; align-items: center; gap: 10px; padding: 14px 22px; border-top: 1px solid var(--line); }
+  .rp-foot .spacer { flex: 1; }
+  .rp-foot .linkish { border: 0; background: none; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 14px; padding: 6px 4px; }
+  .rp-foot .linkish:hover { color: var(--text); }
+  #regMissing { margin: 0 0 12px; font-size: 12.5px; color: var(--warn); }
   .cur { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; }
   .cur button { border: 0; background: none; cursor: pointer; padding: 4px 4px; color: var(--muted); font-weight: 600; }
   .cur button.on { color: var(--text); }
   .cur .sep { color: var(--line); }
-  .period { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+  .period { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); white-space: nowrap; }
   .period .on { color: var(--text); font-weight: 600; }
   .switch { position: relative; width: 44px; height: 24px; border-radius: 999px; background: var(--soft); border: 1px solid var(--line); cursor: pointer; padding: 0; }
   .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); transition: transform .2s; }
@@ -63,10 +83,12 @@
   .btn:hover { border-color: var(--accent); }
   .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
   .btn.primary:hover { filter: brightness(1.08); }
-  .rate { display: none; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+  .statusrow { display: flex; align-items: center; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; margin: 0 0 14px; }
+  .statusrow .status { margin: 0; }
+  .rate { display: none; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
   .rate.show { display: inline-flex; }
   .rate input { width: 86px; padding: 4px 7px; font-size: 13px; }
-  .cur select { padding: 6px 28px 6px 10px; font-size: 14px; font-weight: 600; max-width: 190px; }
+  .cur select { padding: 7px 28px 7px 10px; font-size: 14px; font-weight: 600; max-width: 170px; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
   .page { max-width: 1440px; margin: 0 auto; padding: 22px 24px 48px; }
@@ -91,7 +113,8 @@
   input[type=range] { flex: 1; min-width: 120px; accent-color: var(--accent); height: 6px; padding: 0; border: 0; background: none; }
   .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
   .chip { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 4px 13px; cursor: pointer; font-size: 13.5px; color: var(--text); }
-  .chip.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--text); font-weight: 600; }
+  .chip.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--text); font-weight: 600; box-shadow: 0 0 0 1px var(--accent); }
+  .chip:hover { border-color: var(--accent); }
   .arch label { display: block; color: var(--muted); font-size: 14px; margin-bottom: 8px; }
   .arch select { width: 100%; height: 44px; font-size: 15px; padding: 0 12px; }
   .arch .arch-desc { margin-top: 10px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
@@ -194,7 +217,7 @@
   .ex-svc .nt { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
 
   /* ---------------- Configure stack (aside) ---------------- */
-  .aside { padding: 6px 20px 22px; position: sticky; top: 84px; max-height: calc(100vh - 100px); overflow: auto; overscroll-behavior: contain; }
+  .aside { padding: 6px 20px 0; position: sticky; top: 84px; max-height: calc(100vh - 100px); overflow: auto; overscroll-behavior: contain; }
   .shell.no-aside .aside { display: none; }
   .aside-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 0 14px; border-bottom: 1px solid var(--line); }
   .aside-head h2 { margin: 0; font-size: 19px; }
@@ -233,7 +256,10 @@
   .derived { font-size: 12.5px; color: var(--muted); background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; margin-bottom: 4px; }
   details.adv { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
   details.adv > summary { cursor: pointer; font-weight: 600; font-size: 14px; }
-  .aside .reset { margin-top: 16px; width: 100%; justify-content: center; }
+  .aside-foot { position: sticky; bottom: 0; margin: 18px -20px 0; padding: 12px 20px; background: var(--card); border-top: 1px solid var(--line);
+                display: flex; align-items: center; justify-content: space-between; gap: 12px; border-radius: 0 0 var(--radius) var(--radius); }
+  .aside-foot .upd { white-space: nowrap; font-size: 12.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; text-align: right; }
+  .aside-foot .upd svg { color: var(--good); flex: none; }
   .insights { margin-top: 18px; padding: 16px 18px; background: var(--card2); border: 1px solid var(--line); border-radius: 12px; }
   .insights h3 { margin: 0 0 8px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
   .insights h3 svg { color: var(--accent); }
@@ -257,8 +283,15 @@
   .print-only { display: none; }
 
   /* ---------------- responsive ---------------- */
-  @media (max-width: 1360px) { .region { max-width: 170px; } }
-  @media (max-width: 1180px) { .btn .lbl { display: none; } }
+  @media (max-width: 1520px) { .btn.icon-sm .lbl { display: none; } }
+  @media (max-width: 1340px) { .btn .lbl { display: none; } .period { gap: 6px; font-size: 13px; } }
+  @media (max-width: 1250px) {
+    .topbar-in { flex-wrap: wrap; row-gap: 8px; }
+    .spacer { display: none; }
+    .tools { width: 100%; }
+    .tools .region-wrap { flex: 1; } .region { max-width: none; }
+    .btn .lbl { display: inline; }
+  }
   @media (max-width: 640px) { .hide-sm { display: none; } .tbl tr.total td { font-size: 15px; } .card { padding: 16px 18px 14px; } .card .total { margin-top: 6px; } }
   @media (max-width: 1280px) {
     .shell { grid-template-columns: 320px minmax(0, 1fr); gap: 18px; }
@@ -267,6 +300,7 @@
   @media (max-width: 1020px) {
     .shell { grid-template-columns: minmax(0, 1fr); }
     .aside { position: static; max-height: none; }
+    .aside-foot { position: static; }
   }
   @media (max-width: 980px) {
     .hero { grid-template-columns: 1fr; }
@@ -282,8 +316,18 @@
     .topbar-in, .page { padding-left: 14px; padding-right: 14px; }
     .brand { font-size: 17px; }
     .mode { margin-left: auto; }
-    .region { max-width: 150px; padding: 6px 10px; }
-    .region-pop { position: fixed; left: 4vw; right: 4vw; top: 70px; width: auto; max-height: 80vh; overflow: auto; }
+    .region { padding: 6px 10px; }
+    .scrim { padding: 10px; align-items: end; }
+    .region-pop { max-height: calc(100vh - 20px); }
+    .rp-row { grid-template-columns: 1fr; gap: 6px; margin-bottom: 16px; }
+    .rp-badge { justify-self: start; }
+    .rp-head, .rp-body, .rp-foot { padding-left: 16px; padding-right: 16px; }
+    .tools { flex-wrap: wrap; row-gap: 8px; }
+    .tools .region-wrap { flex: 1 1 0; order: 0; }
+    .tools #shareBtn { order: 1; } .tools #pdfBtn { order: 2; }
+    .tools .cur { flex: 1 1 150px; order: 3; min-width: 0; } .cur select { max-width: none; width: 100%; }
+    .tools .period { flex: none; order: 4; }
+    .rp-foot .linkish { white-space: nowrap; }
     .btn .lbl { display: none; }
     .hero { padding: 18px; }
     .hero h2 { font-size: 17px; }
@@ -347,7 +391,16 @@
   .exec .headline b { font-weight: 700; }
   .exec ul { margin: 0 0 10px; padding-left: 18px; font-size: 14px; line-height: 1.55; color: var(--text); }
   .exec li + li { margin-top: 4px; }
-  .exec .next { margin: 0; font-size: 14px; line-height: 1.5; padding: 10px 12px; border-radius: 10px; background: var(--card2); border: 1px solid var(--line); }
+  .exec .next { margin: 0; font-size: 14px; line-height: 1.5; padding: 11px 14px; border-radius: 10px; display: flex; gap: 10px; align-items: flex-start;
+               background: color-mix(in srgb, var(--accent) 9%, var(--card)); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+  .exec .next svg { color: var(--accent); flex: none; margin-top: 2px; }
+  .split { margin: 4px 0 14px; }
+  .split .lbl { font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
+  .split .bar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: var(--soft); gap: 2px; }
+  .split .bar i { display: block; height: 100%; min-width: 3px; }
+  .split .key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 13px; }
+  .split .key li { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
+  .split .key i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
   .exec .fine { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
   .exec .copy { font-size: 13px; padding: 6px 10px; }
 
@@ -356,7 +409,7 @@
     @page { margin: 14mm; }
     :root { --bg: #fff; --card: #fff; --card2: #f6f8fb; --text: #0f172a; --muted: #4b5563; --line: #d9dee7; --soft: #eef2f7; }
     body { font-size: 12px; }
-    .topbar, .aside, .tabbar, .chips, input[type=range], .arch select, .x, .add, .rm-cell, .seg, .toast, .status { display: none !important; }
+    .topbar, .aside, .tabbar, .chips, input[type=range], .arch select, .x, .add, .rm-cell, .seg, .toast, .statusrow { display: none !important; }
     .card .total { font-size: 22px; } .card .name { font-size: 15px; } .card { padding: 14px; }
     .hero { display: block; padding: 14px 18px; } .hero h2 { font-size: 15px; margin-bottom: 6px; }
     .tbl th, .tbl td { padding: 8px 10px; } .cell { grid-template-columns: 1fr; } .mini { display: none; } .cell small { white-space: normal; }
@@ -391,28 +444,16 @@
         <button class="region" id="regionBtn" type="button" aria-haspopup="dialog" aria-expanded="false" title="Choose the cloud regions to price">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
           <span id="regionLbl">India</span>
+          <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </button>
-        <div class="panel region-pop" id="regionPop" role="dialog" aria-label="Regions" hidden>
-          <h3>Regions</h3>
-          <p class="sub">Pick a location and each cloud uses its nearest region. You can also choose each cloud's region yourself.</p>
-          <label class="rp">Location<select id="locSel"></select></label>
-          <div class="rp-grid">
-            <label class="rp">AWS<select data-reg="aws"></select><span class="rp-note" id="regNote-aws"></span></label>
-            <label class="rp">Azure<select data-reg="azure"></select><span class="rp-note" id="regNote-azure"></span></label>
-            <label class="rp">Google Cloud<select data-reg="gcp"></select><span class="rp-note" id="regNote-gcp"></span></label>
-          </div>
-          <p class="sub" id="regMissing" hidden>Only India is available until the next daily price update adds every region.</p>
-          <div class="rp-foot"><button class="btn" type="button" id="regReset">Reset to India</button><button class="btn primary" type="button" id="regDone">Done</button></div>
-        </div>
       </div>
       <label class="cur" title="Currency"><span class="sr">Currency</span><select id="curSel" aria-label="Currency"></select></label>
-      <label class="rate" id="rateBox"><span id="rateLbl">1 USD =</span> <input id="rate" type="number" min="0" step="any"></label>
       <div class="period">
         <span id="pMonth">Monthly</span>
         <button class="switch" id="periodSw" role="switch" aria-checked="false" aria-label="Show yearly cost"></button>
         <span id="pYear">Annually</span>
       </div>
-      <button class="btn" id="shareBtn" title="Copy a link to this estimate">
+      <button class="btn icon-sm" id="shareBtn" title="Copy a link to this estimate">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg>
         <span class="lbl">Share</span></button>
       <button class="btn primary" id="pdfBtn" title="Save this estimate as a PDF">
@@ -422,6 +463,37 @@
   </div>
 </header>
 
+
+<div class="scrim" id="regionScrim" hidden>
+  <div class="panel region-pop" id="regionPop" role="dialog" aria-modal="true" aria-labelledby="rpTitle">
+    <div class="rp-head">
+      <svg class="globe" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+      <div><h3 id="rpTitle">Select cloud regions</h3>
+        <p>Pick a location to use each cloud's nearest region, or choose each cloud's region yourself.</p></div>
+      <button class="x" type="button" id="regClose" aria-label="Close without changing regions">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="rp-body">
+      <p class="sub" id="regMissing" hidden>Only India is available until the next daily price update adds every region.</p>
+      <h4 class="rp-sec"><label for="locSel">Location</label></h4>
+      <div class="rp-loc"><select id="locSel"></select></div>
+      <p class="rp-help">Each cloud switches to its region closest to this location.</p>
+      <div class="rp-grid">
+        <h4 class="rp-sec">Region for each cloud</h4>
+        <div class="rp-row"><label class="pname" for="reg-aws"><i style="background:#f59e0b"></i>AWS</label><select id="reg-aws" data-reg="aws"></select><span class="rp-badge" id="regNote-aws"></span></div>
+        <div class="rp-row"><label class="pname" for="reg-azure"><i style="background:#3b82f6"></i>Azure</label><select id="reg-azure" data-reg="azure"></select><span class="rp-badge" id="regNote-azure"></span></div>
+        <div class="rp-row"><label class="pname" for="reg-gcp"><i style="background:#22c55e"></i>Google Cloud</label><select id="reg-gcp" data-reg="gcp"></select><span class="rp-badge" id="regNote-gcp"></span></div>
+      </div>
+    </div>
+    <div class="rp-foot">
+      <button class="linkish" type="button" id="regReset">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg>Reset to India</button>
+      <span class="spacer"></span>
+      <button class="btn" type="button" id="regCancel">Cancel</button>
+      <button class="btn primary" type="button" id="regDone">Apply regions</button>
+    </div>
+  </div>
+</div>
 <main class="page">
 <div class="shell" id="shell">
   <aside class="panel aside" aria-label="Configure stack">
@@ -456,7 +528,6 @@
               <label class="field toggle-row"><span class="f-text"><span class="f-name">Include free monthly allowances</span><span class="f-help">Each cloud gives some usage free every month</span></span><span class="f-ctl"><input type="checkbox" id="applyFree"></span></label>
             </div>
             <details class="adv"><summary>Technical settings</summary><div id="wfAdv"></div></details>
-            <button class="btn reset" id="resetW">Reset everything</button>
           </div>
         </details>
 
@@ -464,9 +535,14 @@
           <h3><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>Cost breakdown insights</h3>
           <ul id="insights"></ul>
         </div>
+        <div class="aside-foot">
+          <button class="btn" type="button" id="resetW" title="Put every setting back to its starting value">Reset all</button>
+          <span class="upd" aria-live="polite"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span id="cfgUpd">Changes apply instantly</span></span>
+        </div>
       </aside>
 <div class="content">
-  <div class="status" id="status"><span><span class="dot"></span>Loading live prices…</span></div>
+  <div class="statusrow"><div class="status" id="status"><span><span class="dot"></span>Loading live prices…</span></div>
+    <label class="rate" id="rateBox">Exchange rate <span id="rateLbl">1 USD =</span> <input id="rate" type="number" min="0" step="any"></label></div>
   <div class="banner" id="banner"></div>
   <div class="print-only" id="printHead"></div>
 
@@ -875,11 +951,30 @@ function renderExec(el, s) {
       <button class="btn copy" data-copy="${el.id}" type="button">Copy summary</button></div>
     <p class="headline">${s.headline}</p>
     ${s.points.length ? `<ul>${s.points.map((x) => `<li>${x}</li>`).join("")}</ul>` : ""}
-    ${s.next ? `<p class="next"><b>Suggested next step:</b> ${s.next}</p>` : ""}
+    ${splitHtml(s.split)}
+    ${s.next ? `<p class="next"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/></svg><span><b>Suggested next step:</b> ${s.next}</span></p>` : ""}
     <p class="fine">${s.fine}</p>`;
   el.innerHTML = html;
-  el.dataset.text = [s.headline, ...s.points.map((x) => "• " + x), s.next ? "Suggested next step: " + s.next : "", s.fine]
+  const splitTxt = s.split ? `Cost split on ${NAMES[s.split.p]}: ${splitParts(s.split).map((x) => `${x.label} ${x.pc}%`).join(", ")}` : "";
+  el.dataset.text = [s.headline, ...s.points.map((x) => "• " + x), splitTxt, s.next ? "Suggested next step: " + s.next : "", s.fine]
     .filter(Boolean).join("\n").replace(/<[^>]+>/g, "");
+}
+// Shares that add up to exactly 100 (largest-remainder rounding), smallest slices last.
+function splitParts(sp) {
+  const items = sp.items.filter((x) => x.value > 0.0001).sort((a, b) => b.value - a.value);
+  const total = items.reduce((n, x) => n + x.value, 0);
+  if (!total) return [];
+  const raw = items.map((x) => (x.value / total) * 100), pcs = raw.map(Math.floor);
+  let left = 100 - pcs.reduce((a, b) => a + b, 0);
+  raw.map((r, i) => [r - pcs[i], i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left-- > 0) pcs[i]++; });
+  return items.map((x, i) => ({ ...x, pc: pcs[i] }));
+}
+function splitHtml(sp) {
+  const parts = sp ? splitParts(sp) : [];
+  if (parts.length < 2) return "";
+  return `<div class="split"><div class="lbl">Where the money goes on ${NAMES[sp.p]}</div>
+    <div class="bar" role="img" aria-label="${esc(parts.map((x) => `${x.label} ${x.pc}%`).join(", "))}">${parts.map((x) => `<i style="width:${(x.value / parts.reduce((n, y) => n + y.value, 0)) * 100}%;background:${x.color}" title="${esc(x.label)}: ${money(x.value)} (${x.pc}%)"></i>`).join("")}</div>
+    <ul class="key">${parts.map((x) => `<li><i style="background:${x.color}"></i>${esc(x.label)} (${x.pc < 1 ? "<1" : x.pc}%)</li>`).join("")}</ul></div>`;
 }
 function fineLine() {
   return `Estimate from on-demand list prices for ${regionsText()} (prices as of ${priceDate()}), before tax, discounts and commitment plans.`;
@@ -929,6 +1024,7 @@ function execServerless(t, order) {
   const [d1, v1] = drivers[0] || [null, 0];
   const share = tot[lo] > 0.005 && d1 ? Math.round((v1 / tot[lo]) * 100) : 0;
   if (d1 && share >= 25) out.points.push(`<b>${esc(d1.plain)}</b> is the biggest cost on ${NAMES[lo]}, at ${share}% of its bill.`);
+  if (tot[lo] > 0.005) out.split = { p: lo, items: drivers.map(([c, v]) => ({ label: c.plain, value: v, color: `var(--c-${c.id})` })) };
   // 4. always-on parts
   const always = [];
   if (chosenOption("database", w).id === "sql") always.push("a SQL database");
@@ -982,6 +1078,14 @@ function execVm() {
     const sh = Math.round((v / tot[lo]) * 100);
     if (sh >= 25) out.points.push(`<b>${esc(label)}</b> (×${fmtN(+l.qty || 0)}) makes up ${sh}% of the ${NAMES[lo]} total.`);
   }
+  if (tot[lo] > 0.005) {
+    const pal = ["#3b82f6", "#14b8a6", "#f59e0b", "#a855f7", "#ef4444", "#22c55e", "#64748b"], byLabel = new Map();
+    for (const [l, v] of rows) {
+      const label = l.resourceId === snap.storage.id ? "Storage" : snap.compute.find((c) => c.id === l.resourceId)?.label || "Server";
+      byLabel.set(label, (byLabel.get(label) || 0) + v);
+    }
+    out.split = { p: lo, items: [...byLabel].map(([label, value], i) => ({ label, value, color: pal[i % pal.length] })) };
+  }
   const alwaysOn = servers.filter((l) => (+l.amount || 0) >= 700);
   const partTime = servers.filter((l) => (+l.amount || 0) > 0 && (+l.amount || 0) < 200);
   if (alwaysOn.length) out.points.push(`${alwaysOn.length === servers.length ? "All servers run" : "Some servers run"} around the clock, so they are good candidates for 1- or 3-year commitment discounts.`);
@@ -1032,24 +1136,36 @@ async function applyRegions() {
   for (const p of PROV) s.regions[p] = { code: state.regions[p], label: regionLabel(p, state.regions[p]) };
   snap = s;
 }
+// Button label, footers and print header always follow the applied regions.
 function renderRegionUI() {
   const lbl = regionsText();
   $("regionLbl").textContent = regionsShort();
   $("regionBtn").title = `Prices for ${PROV.map((p) => `${NAMES[p]} ${regionLabel(p, state.regions[p])} (${state.regions[p]})`).join(", ")}. Click to change.`;
   document.querySelectorAll(".regionTxt").forEach((el) => (el.textContent = lbl));
+  if (!$("regionScrim").hidden) renderRegionDialog();
+}
+// The dialog edits a draft; nothing is re-priced until "Apply regions".
+let regDraft = null;
+function renderRegionDialog() {
+  const d = regDraft || { regions: { ...state.regions }, place: state.place };
   $("regMissing").hidden = !!regionIndex;
   const groups = ["Asia Pacific", "Middle East", "Europe", "Africa", "North America", "South America"];
   const opts = (list, sel) => groups.map((g) => {
     const items = list.filter((r) => r.geo === g);
     return items.length ? `<optgroup label="${g}">${items.map((r) => `<option value="${r.value}" ${r.value === sel ? "selected" : ""}>${esc(r.text)}</option>`).join("")}</optgroup>` : "";
   }).join("");
+  const place = d.place && regionInfo(d.place.p, d.place.code);
   for (const p of PROV) {
     const codes = usableCodes(p);
     const list = REGION_LIST[p].filter((r) => codes.includes(r.code)).map((r) => ({ geo: r.geo, value: r.code, text: `${r.city}${r.city === r.country ? "" : `, ${r.country}`} · ${r.code}` }));
-    document.querySelector(`[data-reg="${p}"]`).innerHTML = opts(list, state.regions[p]);
-    const here = regionInfo(p, state.regions[p]), place = state.place && regionInfo(state.place.p, state.place.code);
-    const d = here && place ? distanceKm(here, place) : 0;
-    $(`regNote-${p}`).textContent = place && d > 100 ? `Nearest ${NAMES[p]} region, about ${fmtN(Math.round(d / 50) * 50)} km from ${place.city}` : "";
+    document.querySelector(`[data-reg="${p}"]`).innerHTML = opts(list, d.regions[p]);
+    const here = regionInfo(p, d.regions[p]);
+    const km = here && place ? distanceKm(here, place) : 0;
+    const badge = $(`regNote-${p}`);
+    if (!place) { badge.className = "rp-badge"; badge.textContent = d.regions[p] === DEFAULT_REGIONS[p] ? "India default" : "Chosen by you"; }
+    else if (km <= 100) { badge.className = "rp-badge match"; badge.textContent = "Matches location"; }
+    else { badge.className = "rp-badge near"; badge.textContent = `Nearest region (~${fmtN(Math.round(km / 50) * 50)} km)`; }
+    badge.title = place && km > 100 ? `${NAMES[p]} has no region in ${place.city}; this is its closest one.` : "";
   }
   // Location list: every place any cloud has a region (deduplicated by city and country).
   const seen = new Map();
@@ -1059,25 +1175,35 @@ function renderRegionUI() {
     if (!seen.has(key)) seen.set(key, { geo: r.geo, value: `${p}:${r.code}`, text: `${r.city}${r.city === r.country ? "" : `, ${r.country}`}` });
   }
   const places = [...seen.values()].sort((a, b) => a.text.localeCompare(b.text));
-  const selPlace = state.place ? `${state.place.p}:${state.place.code}` : "";
-  $("locSel").innerHTML = `<option value="">${state.place ? "Choose a location…" : "Custom (choose below)"}</option>` + opts(places, selPlace);
+  const selPlace = d.place ? `${d.place.p}:${d.place.code}` : "";
+  $("locSel").innerHTML = `<option value="">${d.place ? "Choose a location…" : "Custom (choose below)"}</option>` + opts(places, selPlace);
 }
 async function setRegions(next, place = state.place) {
   state.regions = { ...state.regions, ...next };
   state.place = place;
   await applyRegions(); renderRegionUI(); renderAll(); save();
 }
+let regReturnFocus = null;
 function openRegions(open) {
-  const pop = $("regionPop");
-  pop.hidden = !open; $("regionBtn").setAttribute("aria-expanded", String(open));
-  if (!open) return;
-  renderRegionUI();
-  // Keep the panel inside the window on narrower screens.
-  pop.style.left = "0px";
-  if (getComputedStyle(pop).position !== "fixed") {
-    const over = pop.getBoundingClientRect().right - (innerWidth - 12);
-    if (over > 0) pop.style.left = `${-over}px`;
-  } else pop.style.left = "";
+  const scrim = $("regionScrim");
+  if (open) {
+    regDraft = { regions: { ...state.regions }, place: state.place };
+    regReturnFocus = document.activeElement;
+    scrim.hidden = false; document.body.style.overflow = "hidden";
+    renderRegionDialog();
+    $("locSel").focus();
+  } else {
+    regDraft = null;
+    scrim.hidden = true; document.body.style.overflow = "";
+    (regReturnFocus || $("regionBtn")).focus?.();
+  }
+  $("regionBtn").setAttribute("aria-expanded", String(open));
+}
+async function applyRegionDraft() {
+  const d = regDraft; openRegions(false);
+  if (!d) return;
+  const same = PROV.every((p) => d.regions[p] === state.regions[p]) && JSON.stringify(d.place) === JSON.stringify(state.place);
+  if (!same) { await setRegions(d.regions, d.place); toast(`Now pricing ${regionsShort()}`); }
 }
 
 /* ------------------------------ users + presets ------------------------------ */
@@ -1092,7 +1218,12 @@ function renderUsers() {
   const u = state.workload.users;
   if (document.activeElement !== $("usersIn")) $("usersIn").value = fmtN(u);
   if (document.activeElement !== $("usersRange")) $("usersRange").value = toSlider(u);
-  $("presets").innerHTML = USER_PRESETS.map((n) => `<button class="chip ${u === n ? "on" : ""}" data-preset="${n}">${fmtN(n)}${u === n ? " (active)" : ""}</button>`).join("");
+  // The pill row always shows the current number highlighted, even when it isn't one of the quick picks.
+  const list = USER_PRESETS.includes(u) || !(u > 0) ? USER_PRESETS : [...USER_PRESETS, u].sort((a, b) => a - b);
+  $("presets").innerHTML = list.map((n) => {
+    const on = u === n, mine = on && !USER_PRESETS.includes(n);
+    return `<button type="button" class="chip${on ? " on" : ""}${mine ? " mine" : ""}" data-preset="${n}" aria-pressed="${on}"${mine ? ` title="Your number of users"` : ""}>${fmtN(n)}</button>`;
+  }).join("");
 }
 function archMatch() {
   const c = state.workload.choices;
@@ -1398,17 +1529,33 @@ document.addEventListener("click", (e) => {
 });
 document.querySelectorAll(".tabbar .t").forEach((b) => b.onclick = () => { state.pane = b.dataset.pane; applyTopUI(); save(); });
 $("curSel").onchange = (e) => { state.currency = e.target.value; applyTopUI(); renderAll(); };
-$("regionBtn").onclick = (e) => { e.stopPropagation(); openRegions($("regionPop").hidden); };
-$("regDone").onclick = () => openRegions(false);
-$("regReset").onclick = () => setRegions({ ...DEFAULT_REGIONS }, null);
+$("regionBtn").onclick = () => openRegions(true);
+$("regDone").onclick = applyRegionDraft;
+$("regCancel").onclick = () => openRegions(false);
+$("regClose").onclick = () => openRegions(false);
+$("regionScrim").addEventListener("mousedown", (e) => { if (e.target === $("regionScrim")) openRegions(false); });
+$("regReset").onclick = () => { regDraft = { regions: { ...DEFAULT_REGIONS }, place: null }; renderRegionDialog(); };
 $("locSel").onchange = (e) => {
-  if (!e.target.value) return;
+  if (!e.target.value || !regDraft) return;
   const [p, code] = e.target.value.split(":"), point = regionInfo(p, code);
-  setRegions(Object.fromEntries(PROV.map((q) => [q, nearestRegion(q, point, usableCodes(q))?.code || DEFAULT_REGIONS[q]])), { p, code });
+  regDraft = { regions: Object.fromEntries(PROV.map((q) => [q, nearestRegion(q, point, usableCodes(q))?.code || DEFAULT_REGIONS[q]])), place: { p, code } };
+  renderRegionDialog();
 };
-document.querySelectorAll("[data-reg]").forEach((sel) => (sel.onchange = (e) => setRegions({ [e.target.dataset.reg]: e.target.value }, null)));
-document.addEventListener("click", (e) => { if (!$("regionPop").hidden && !e.target.closest(".region-wrap")) openRegions(false); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("regionPop").hidden) openRegions(false); });
+document.querySelectorAll("[data-reg]").forEach((sel) => (sel.onchange = (e) => {
+  if (!regDraft) return;
+  regDraft = { regions: { ...regDraft.regions, [e.target.dataset.reg]: e.target.value }, place: null };
+  renderRegionDialog();
+}));
+document.addEventListener("keydown", (e) => {
+  if ($("regionScrim").hidden) return;
+  if (e.key === "Escape") { e.preventDefault(); openRegions(false); }
+  if (e.key === "Tab") { // keep focus inside the dialog
+    const f = [...$("regionPop").querySelectorAll("button, select")].filter((x) => !x.disabled && x.offsetParent);
+    if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f.at(-1).focus(); }
+    else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus(); }
+  }
+});
 $("rate").addEventListener("input", (e) => {
   if (state.currency === "USD") return;
   const v = Number(e.target.value), rates = { ...(state.rates || {}) };
@@ -1442,6 +1589,17 @@ function onWorkload(e) {
   state.workload[k] = e.target.dataset.text ? raw : k === "users" ? Math.round(n) : n;
   renderServerless();
 }
+let cfgAt = 0;
+function renderCfgAge() {
+  if (!cfgAt) return;
+  const m = Math.floor((Date.now() - cfgAt) / 60000);
+  $("cfgUpd").textContent = `Updated ${m < 1 ? "just now" : m === 1 ? "1 min ago" : m < 60 ? `${m} min ago` : "over an hour ago"}`;
+}
+function markCfg() { cfgAt = Date.now(); renderCfgAge(); }
+setInterval(renderCfgAge, 30000);
+$("shell").addEventListener("input", markCfg, true);
+$("shell").addEventListener("change", markCfg, true);
+$("shell").addEventListener("click", (e) => { if (e.target.closest("[data-preset], #resetW")) markCfg(); }, true);
 $("shell").addEventListener("input", onWorkload);
 $("shell").addEventListener("change", onWorkload);
 $("usersRange").addEventListener("input", (e) => { state.workload.users = fromSlider(+e.target.value); $("usersIn").value = fmtN(state.workload.users); renderServerless(); });
