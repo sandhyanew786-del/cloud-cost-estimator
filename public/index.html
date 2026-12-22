@@ -295,6 +295,19 @@
     .vm-table td.rm-cell { position: absolute; right: 6px; top: 6px; }
   }
 
+  /* ---------------- executive summary ---------------- */
+  .exec { margin-top: 18px; padding: 18px 20px; }
+  .exec-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .exec-top h3 { margin: 0; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .exec-top .spacer { flex: 1; }
+  .exec .headline { font-size: 17px; line-height: 1.45; margin: 0 0 10px; color: var(--text); }
+  .exec .headline b { font-weight: 700; }
+  .exec ul { margin: 0 0 10px; padding-left: 18px; font-size: 14px; line-height: 1.55; color: var(--text); }
+  .exec li + li { margin-top: 4px; }
+  .exec .next { margin: 0; font-size: 14px; line-height: 1.5; padding: 10px 12px; border-radius: 10px; background: var(--card2); border: 1px solid var(--line); }
+  .exec .fine { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
+  .exec .copy { font-size: 13px; padding: 6px 10px; }
+
   /* ---------------- print / PDF ---------------- */
   @media print {
     @page { margin: 14mm; }
@@ -312,6 +325,8 @@
     .cards { grid-template-columns: repeat(3, 1fr); }
     .card.r1 { background: #fff; }
     .users-box { border: 0; padding: 0; }
+    .exec .copy { display: none !important; }
+    .exec { break-inside: avoid; }
   }
 </style>
 </head>
@@ -418,6 +433,7 @@
     </div>
 
     <div class="cards" id="sCards"></div>
+    <div class="panel exec" id="sExec" aria-live="polite"></div>
 
     <div class="main" id="mainGrid">
       <div>
@@ -469,6 +485,7 @@
   <!-- ============================ SERVERS ============================ -->
   <section class="view" id="tab-vm">
     <div class="cards" id="vCards" style="margin-top:0"></div>
+    <div class="panel exec" style="margin:18px 0" id="vExec" aria-live="polite"></div>
     <div class="panel" style="overflow:hidden">
       <table class="tbl vm-table stack">
         <thead><tr><th>Resource</th><th>Qty</th><th>Usage</th>
@@ -642,6 +659,138 @@ function rankedCards(el, totalsBy, { missingNote } = {}) {
   return order;
 }
 
+/* ------------------------------ executive summary ------------------------------ */
+// Rule-based: written from the numbers on screen, no AI and no network calls.
+const pct = (a, b) => Math.round((a / b - 1) * 100);
+function priceDate() {
+  try { return new Date(snap.fetchedAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }); } catch { return ""; }
+}
+function renderExec(el, s) {
+  const html = `<div class="exec-top"><h3>Executive summary</h3><span class="spacer"></span>
+      <button class="btn copy" data-copy="${el.id}" type="button">Copy summary</button></div>
+    <p class="headline">${s.headline}</p>
+    ${s.points.length ? `<ul>${s.points.map((x) => `<li>${x}</li>`).join("")}</ul>` : ""}
+    ${s.next ? `<p class="next"><b>Suggested next step:</b> ${s.next}</p>` : ""}
+    <p class="fine">${s.fine}</p>`;
+  el.innerHTML = html;
+  el.dataset.text = [s.headline, ...s.points.map((x) => "• " + x), s.next ? "Suggested next step: " + s.next : "", s.fine]
+    .filter(Boolean).join("\n").replace(/<[^>]+>/g, "");
+}
+function fineLine() {
+  return `Estimate from on-demand list prices for India regions (prices as of ${priceDate()}), before 18% GST, discounts and commitment plans.`;
+}
+function closeOrClear(lo, hi, B) {
+  if (!lo || !hi || lo === hi) return null;
+  const gap = B[hi] - B[lo];
+  return B[lo] > 0.005 && gap / B[lo] < 0.1 ? "close" : "clear";
+}
+
+function execServerless(t, order) {
+  const w = state.workload, B = t.byProvider, parts = activeParts();
+  const ranked = order.filter((p) => !B[p].incomplete);
+  const rawArch = ARCH.find((a) => a.id === archMatch())?.label || "Custom setup";
+  const archLabel = rawArch.charAt(0).toLowerCase() + rawArch.slice(1);
+  const who = `${fmtN(w.users)} monthly active users on a ${esc(archLabel)}`;
+  const out = { points: [], next: "", fine: fineLine() };
+  if (PROVIDERS.every((p) => B[p].total < 0.005)) {
+    out.headline = `At ${who}, the app fits inside the free monthly allowances of <b>all three clouds</b>, so it would cost nothing to run.`;
+    out.next = "Choose the cloud on other grounds, such as your team's skills or tools you already use, and revisit the estimate as users grow.";
+    return out;
+  }
+  const tot = Object.fromEntries(PROVIDERS.map((p) => [p, B[p].total]));
+  const lo = ranked[0], hi = ranked.at(-1);
+  if (!lo) {
+    out.headline = `Some prices could not be found for every cloud, so no recommendation can be made for ${who} yet.`;
+    out.next = "Check the Detailed line-by-line tab for the missing prices, or try again after the next daily price update.";
+    return out;
+  }
+  const ties = ranked.filter((p) => Math.abs(tot[p] - tot[lo]) < 0.005);
+  out.headline = ties.length > 1
+    ? `For ${who}, <b>${ties.map((p) => NAMES[p]).join(" and ")}</b> tie as the lowest-cost option at <b>${money(tot[lo])} per ${perWord()}</b>.`
+    : `For ${who}, <b>${NAMES[lo]}</b> is the lowest-cost option at <b>${money(tot[lo])} per ${perWord()}</b>.`;
+
+  // 1. range
+  if (hi !== lo && tot[hi] - tot[lo] > 0.005) {
+    const mid = ranked.length === 3 ? ` ${NAMES[ranked[1]]} costs ${money(tot[ranked[1]])}.` : "";
+    out.points.push(`${NAMES[hi]} is the most expensive at ${money(tot[hi])}, which is ${money(tot[hi] - tot[lo])} more per ${perWord()}${tot[lo] > 0.005 ? ` (+${pct(tot[hi], tot[lo])}%)` : ""}.${mid}`);
+  }
+  // 2. per-user and yearly view
+  if (w.users > 0 && tot[lo] > 0.005) {
+    const yearly = state.period === "month" ? ` That is about ${money(tot[lo] * 12, 0).replace(/\.00$/, "")} a year at this size.` : "";
+    out.points.push(`On ${NAMES[lo]} this works out to about ${money(tot[lo] / w.users, 2)} per user per ${perWord()}.${yearly}`);
+  }
+  // 3. biggest cost driver on the recommended cloud
+  const drivers = parts.map((c) => [c, B[lo].byComponent[c.id] || 0]).sort((a, b) => b[1] - a[1]);
+  const [d1, v1] = drivers[0] || [null, 0];
+  const share = tot[lo] > 0.005 && d1 ? Math.round((v1 / tot[lo]) * 100) : 0;
+  if (d1 && share >= 25) out.points.push(`<b>${esc(d1.plain)}</b> is the biggest cost on ${NAMES[lo]}, at ${share}% of its bill.`);
+  // 4. always-on parts
+  const always = [];
+  if (chosenOption("database", w).id === "sql") always.push("a SQL database");
+  const api = chosenOption("api", w).id;
+  if (api === "containers") always.push("always-on containers");
+  if (api === "server") always.push("an always-on server");
+  if (always.length) out.points.push(`The setup includes ${always.join(" and ")}, which ${always.length > 1 || api === "containers" ? "cost" : "costs"} the same every ${perWord()} even with very few users.`);
+  // 5. gaps in the data
+  for (const p of PROVIDERS) if (B[p].incomplete)
+    out.points.push(`${NAMES[p]} is not ranked because a price could not be found for ${parts.filter((c) => B[p].missing[c.id]).map((c) => esc(serviceFor(p, c.id, w))).join(", ")}.`);
+
+  // Suggested next step
+  const closeness = closeOrClear(lo, hi, tot);
+  const authCost = B[lo].byComponent.auth || 0;
+  if (d1 && d1.id === "auth" && share >= 40)
+    out.next = `Check whether the app can use a login system the company already has. Without ${esc(serviceFor(lo, "auth", w))}, ${NAMES[lo]} would cost about ${money(tot[lo] - authCost)} per ${perWord()}.`;
+  else if (tot[lo] < 20)
+    out.next = "At this size the cost is small on every cloud, so choose on team skills and tools you already use, and revisit the estimate as users grow.";
+  else if (always.length && w.users < 2000 && api !== "functions")
+    out.next = "At this size, a pay-per-use (serverless) backend may cost less than always-on parts. Compare it by choosing the Standard web app option.";
+  else if (closeness === "close")
+    out.next = "The cheapest clouds are within 10% of each other, so the choice can rest on team skills, existing tools and support rather than price.";
+  else
+    out.next = `Validate the ${NAMES[lo]} estimate with the provider's own calculator, and ask about commitment discounts before the budget is approved.`;
+  return out;
+}
+
+function execVm() {
+  const { byProvider } = totals(snap, state.lines);
+  const tot = Object.fromEntries(PROVIDERS.map((p) => [p, byProvider[p].cost]));
+  const ranked = PROVIDERS.filter((p) => !byProvider[p].incomplete).sort((a, b) => tot[a] - tot[b]);
+  const servers = state.lines.filter((l) => l.resourceId !== snap.storage.id);
+  const nServers = servers.reduce((n, l) => n + (+l.qty || 0), 0);
+  const out = { points: [], next: "", fine: fineLine() };
+  if (!state.lines.length || ranked.length === 0 || PROVIDERS.every((p) => tot[p] < 0.005)) {
+    out.headline = "Add servers or storage above to see a summary.";
+    return out;
+  }
+  const lo = ranked[0], hi = ranked.at(-1);
+  const ties = ranked.filter((p) => Math.abs(tot[p] - tot[lo]) < 0.005);
+  const what = `${fmtN(nServers)} server${nServers === 1 ? "" : "s"}${state.lines.length > servers.length ? " plus storage" : ""}`;
+  out.headline = ties.length > 1
+    ? `For ${what}, <b>${ties.map((p) => NAMES[p]).join(" and ")}</b> tie as the lowest-cost option at <b>${money(tot[lo])} per ${perWord()}</b>.`
+    : `For ${what}, <b>${NAMES[lo]}</b> is the lowest-cost option at <b>${money(tot[lo])} per ${perWord()}</b>.`;
+  if (hi !== lo && tot[hi] - tot[lo] > 0.005)
+    out.points.push(`${NAMES[hi]} is the most expensive at ${money(tot[hi])}, which is ${money(tot[hi] - tot[lo])} more per ${perWord()} (+${pct(tot[hi], tot[lo])}%).`);
+  // biggest row on the recommended cloud
+  const rows = state.lines.map((l) => [l, lineCost(snap, l)[lo]?.cost || 0]).sort((a, b) => b[1] - a[1]);
+  if (rows[0] && tot[lo] > 0.005) {
+    const [l, v] = rows[0], label = snap.compute.find((c) => c.id === l.resourceId)?.label || snap.storage.label;
+    const sh = Math.round((v / tot[lo]) * 100);
+    if (sh >= 25) out.points.push(`<b>${esc(label)}</b> (×${fmtN(+l.qty || 0)}) makes up ${sh}% of the ${NAMES[lo]} total.`);
+  }
+  const alwaysOn = servers.filter((l) => (+l.amount || 0) >= 700);
+  const partTime = servers.filter((l) => (+l.amount || 0) > 0 && (+l.amount || 0) < 200);
+  if (alwaysOn.length) out.points.push(`${alwaysOn.length === servers.length ? "All servers run" : "Some servers run"} around the clock, so they are good candidates for 1- or 3-year commitment discounts.`);
+  if (partTime.length) out.points.push(`Some servers run under 200 hours a month; check that this is intended, since always-on would be about 730 hours.`);
+  for (const p of PROVIDERS) if (byProvider[p].incomplete) out.points.push(`${NAMES[p]} is not ranked because a price is missing.`);
+  if (servers.some((l) => lineCost(snap, l).gcp?.stale)) out.points.push(`Some Google Cloud prices are saved prices from an earlier update.`);
+  out.next = closeOrClear(lo, hi, tot) === "close" || ties.length > 1
+    ? "Prices are close, so choose on team skills, existing tools and support, and compare commitment discounts from each cloud."
+    : alwaysOn.length
+      ? `Ask ${NAMES[lo]} for 1- and 3-year commitment pricing on the always-on servers before the budget is approved.`
+      : `Validate the ${NAMES[lo]} estimate with the provider's own calculator before the budget is approved.`;
+  return out;
+}
+
 /* ------------------------------ users + presets ------------------------------ */
 const MIN_U = 10, MAX_U = 1_000_000;
 const toSlider = (u) => Math.round((Math.log10(Math.max(MIN_U, Math.min(MAX_U, u || MIN_U))) - 1) / 5 * 1000);
@@ -779,6 +928,7 @@ function renderServerless() {
   renderUsage(t.derived);
   renderMeterTable(t);
   renderInsights(t, order);
+  renderExec($("sExec"), execServerless(t, order));
   renderArch();
   save();
 }
@@ -937,7 +1087,7 @@ function renderVmSummary() {
   const { byProvider } = totals(snap, state.lines);
   rankedCards($("vCards"), Object.fromEntries(PROVIDERS.map((p) => [p, { total: byProvider[p].cost, incomplete: byProvider[p].incomplete }])));
 }
-function renderVm() { renderVmRows(); renderVmSummary(); save(); }
+function renderVm() { renderVmRows(); renderVmSummary(); renderExec($("vExec"), execVm()); save(); }
 
 function renderPrintHead() {
   const d = new Date();
@@ -1014,6 +1164,12 @@ $("vRows").addEventListener("input", (e) => {
   const lc = lineCost(snap, state.lines[+tr.dataset.i]);
   [...tr.querySelectorAll("td.num")].forEach((td, k) => { const c = lc[PROVIDERS[k]]; if (!c.missing) td.querySelector(".v").textContent = money(c.cost); });
   renderVmSummary(); save();
+});
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-copy]"); if (!b) return;
+  const text = $(b.dataset.copy)?.dataset.text || "";
+  try { await navigator.clipboard.writeText(text); toast("Summary copied: paste it into an email or doc"); }
+  catch { toast("Could not copy; select the text instead"); }
 });
 $("vRows").addEventListener("click", (e) => { const i = e.target.dataset.rm; if (i == null) return; state.lines.splice(+i, 1); renderVm(); });
 $("addServer").onclick = () => { state.lines.push({ resourceId: snap.compute[1]?.id || snap.compute[0].id, qty: 1, amount: HOURS_PER_MONTH }); renderVm(); };
