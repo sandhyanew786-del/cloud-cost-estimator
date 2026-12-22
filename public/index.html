@@ -53,7 +53,9 @@
   .btn.primary:hover { filter: brightness(1.08); }
   .rate { display: none; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
   .rate.show { display: inline-flex; }
-  .rate input { width: 78px; padding: 4px 7px; font-size: 13px; }
+  .rate input { width: 86px; padding: 4px 7px; font-size: 13px; }
+  .cur select { padding: 6px 28px 6px 10px; font-size: 14px; font-weight: 600; max-width: 190px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
   .page { max-width: 1440px; margin: 0 auto; padding: 22px 24px 48px; }
   .status { font-size: 12.5px; color: var(--muted); margin: 0 0 14px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
@@ -376,10 +378,8 @@
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
         India regions
       </span>
-      <div class="cur" role="group" aria-label="Currency" id="curSeg">
-        <button data-cur="INR">INR (₹)</button><span class="sep">/</span><button data-cur="USD">USD ($)</button>
-      </div>
-      <label class="rate" id="rateBox">1 USD = ₹ <input id="rate" type="number" min="1" step="0.01"></label>
+      <label class="cur" title="Currency"><span class="sr">Currency</span><select id="curSel" aria-label="Currency"></select></label>
+      <label class="rate" id="rateBox"><span id="rateLbl">1 USD =</span> <input id="rate" type="number" min="0" step="any"></label>
       <div class="period">
         <span id="pMonth">Monthly</span>
         <button class="switch" id="periodSw" role="switch" aria-checked="false" aria-label="Show yearly cost"></button>
@@ -595,7 +595,7 @@ const icon = (id, size = 18) => `<svg width="${size}" height="${size}" viewBox="
 let snap = null;
 const freshWorkload = () => ({ ...DEFAULT_WORKLOAD, choices: { ...DEFAULT_WORKLOAD.choices } });
 const defaults = () => ({
-  tab: "serverless", pane: "breakdown", currency: "INR", rate: null, applyFree: true, provider: "aws", period: "month", asideOpen: true,
+  tab: "serverless", pane: "breakdown", currency: "INR", rates: {}, applyFree: true, provider: "aws", period: "month", asideOpen: true,
   workload: freshWorkload(),
   lines: [{ resourceId: "gp-2-8", qty: 2, amount: HOURS_PER_MONTH }, { resourceId: "object-std", qty: 1, amount: 500 }],
 });
@@ -621,7 +621,7 @@ function fromLink() {
     const out = {};
     if (d.w && typeof d.w === "object") out.workload = d.w;
     if (typeof d.f === "boolean") out.applyFree = d.f;
-    if (d.c === "INR" || d.c === "USD") out.currency = d.c;
+    if (typeof d.c === "string" && /^[A-Z]{3}$/.test(d.c)) out.currency = d.c;
     if (d.p === "month" || d.p === "year") out.period = d.p;
     if (d.t === "serverless" || d.t === "vm" || d.t === "reco") out.tab = d.t;
     if (Array.isArray(d.l)) out.lines = d.l.filter((x) => x && typeof x.resourceId === "string").map((x) => ({ resourceId: x.resourceId, qty: +x.qty || 0, amount: +x.amount || 0 }));
@@ -631,18 +631,31 @@ function fromLink() {
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const fmtN = (n, d = 0) => new Intl.NumberFormat(state.currency === "INR" ? "en-IN" : "en-US", { maximumFractionDigits: d }).format(n);
+const LOCALE = { INR: "en-IN" }; // Indian grouping (1,00,000) for rupees; one consistent style for the rest
+const loc = () => LOCALE[state.currency] || "en-US";
+const CUR_NAMES = { USD: "US dollar", INR: "Indian rupee", EUR: "Euro", GBP: "British pound", AUD: "Australian dollar", CAD: "Canadian dollar", JPY: "Japanese yen", CHF: "Swiss franc", CNY: "Chinese yuan", DKK: "Danish krone", NOK: "Norwegian krone", SEK: "Swedish krona", NZD: "New Zealand dollar", KRW: "South Korean won", BRL: "Brazilian real", TWD: "New Taiwan dollar", RUB: "Russian rouble" };
+const fmtN = (n, d = 0) => new Intl.NumberFormat(loc(), { maximumFractionDigits: d }).format(n);
+const curDigits = (c) => { try { return new Intl.NumberFormat("en", { style: "currency", currency: c }).resolvedOptions().maximumFractionDigits; } catch { return 2; } };
+function availableCurrencies() {
+  const fx = { USD: 1, ...(snap?.fx || {}), ...(snap?.usdToInr && !snap?.fx?.INR ? { INR: snap.usdToInr } : {}) };
+  return Object.keys(fx).sort((a, b) => (a === "USD" ? -1 : b === "USD" ? 1 : a === "INR" ? -1 : b === "INR" ? 1 : a.localeCompare(b)));
+}
+function rateFor(c = state.currency) {
+  if (c === "USD") return 1;
+  return state.rates?.[c] || snap?.fx?.[c] || (c === "INR" ? snap?.usdToInr : null) || 1;
+}
+const curSymbol = () => { try { return new Intl.NumberFormat(loc(), { style: "currency", currency: state.currency, currencyDisplay: "narrowSymbol" }).formatToParts(0).find((x) => x.type === "currency")?.value || state.currency; } catch { return state.currency; } };
 const factor = () => (state.period === "year" ? 12 : 1);
 const perShort = () => (state.period === "year" ? "yr" : "mo");
 const perWord = () => (state.period === "year" ? "year" : "month");
 
-function conv(usd) { return state.currency === "INR" ? usd * (state.rate || 0) : usd; }
+function conv(usd) { return usd * rateFor(); }
 // money() is for costs: it follows the Monthly / Annually switch.
 function money(usd, digits) {
   if (usd == null) return "—";
   const v = conv(usd) * factor();
-  const d = digits ?? (Math.abs(v) >= 1000 ? 0 : 2);
-  return new Intl.NumberFormat(state.currency === "INR" ? "en-IN" : "en-US", {
+  const d = curDigits(state.currency) === 0 ? 0 : digits ?? (Math.abs(v) >= 1000 ? 0 : 2);
+  return new Intl.NumberFormat(loc(), {
     style: "currency", currency: state.currency, minimumFractionDigits: d, maximumFractionDigits: d,
   }).format(v);
 }
@@ -667,9 +680,12 @@ function renderStatus() {
   el.innerHTML = `<span><span class="dot"></span>Prices updated ${d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })} (${ago(snap.fetchedAt)})</span>`;
 }
 function applyTopUI() {
-  document.querySelectorAll("#curSeg button").forEach((b) => b.classList.toggle("on", b.dataset.cur === state.currency));
-  $("rateBox").classList.toggle("show", state.currency === "INR");
-  $("rate").value = state.rate ?? "";
+  const curs = availableCurrencies();
+  if (!curs.includes(state.currency)) state.currency = curs.includes("INR") ? "INR" : "USD";
+  $("curSel").innerHTML = curs.map((c) => `<option value="${c}" ${c === state.currency ? "selected" : ""}>${c} · ${esc(CUR_NAMES[c] || c)}</option>`).join("");
+  $("rateBox").classList.toggle("show", state.currency !== "USD");
+  $("rateLbl").textContent = `1 USD = ${curSymbol()}`;
+  if (document.activeElement !== $("rate")) $("rate").value = state.currency === "USD" ? "" : +rateFor().toPrecision(6);
   $("periodSw").setAttribute("aria-checked", String(state.period === "year"));
   $("pMonth").classList.toggle("on", state.period === "month");
   $("pYear").classList.toggle("on", state.period === "year");
@@ -1161,7 +1177,7 @@ function bigNum(n) {
 function amount(n, unit) { const w = words(unit); return `${bigNum(n)} ${n === 1 ? w[0] : w[1]}`; }
 function plainPrice(price, unit) {
   if (price == null) return "—";
-  const sym = state.currency === "INR" ? "₹" : "$";
+  const sym = curSymbol();
   const per = words(unit)[2];
   return `${sym}${sig(conv(price) * (per.startsWith("per million") ? 1e6 : 1))} ${per}`;
 }
@@ -1264,8 +1280,15 @@ document.addEventListener("click", (e) => {
   state.tab = "serverless"; applyTopUI(); renderSettings(); renderExplain(); renderAll(); toast(`Switched to ${a.label}`);
 });
 document.querySelectorAll(".tabbar .t").forEach((b) => b.onclick = () => { state.pane = b.dataset.pane; applyTopUI(); save(); });
-document.querySelectorAll("#curSeg button").forEach((b) => b.onclick = () => { state.currency = b.dataset.cur; applyTopUI(); renderAll(); });
-$("rate").addEventListener("input", (e) => { state.rate = Number(e.target.value) || state.rate; renderAll(); });
+$("curSel").onchange = (e) => { state.currency = e.target.value; applyTopUI(); renderAll(); };
+$("rate").addEventListener("input", (e) => {
+  if (state.currency === "USD") return;
+  const v = Number(e.target.value), rates = { ...(state.rates || {}) };
+  if (e.target.value === "") delete rates[state.currency]; else if (v > 0) rates[state.currency] = v; else return;
+  state.rates = rates; renderAll();
+});
+$("rate").addEventListener("blur", () => applyTopUI());
+$("rate").title = "Exchange rate from the daily price update. Type your own rate, or clear the box to go back to the daily rate.";
 $("periodSw").onclick = () => { state.period = state.period === "year" ? "month" : "year"; applyTopUI(); renderAll(); };
 $("closeAside").onclick = () => { state.asideOpen = false; applyTopUI(); save(); };
 $("openAside").onclick = () => { state.asideOpen = true; applyTopUI(); save(); };
@@ -1357,7 +1380,8 @@ async function boot() {
   }
   const ids = new Set([...snap.compute.map((c) => c.id), snap.storage.id]);
   state.lines = state.lines.filter((l) => ids.has(l.resourceId));
-  if (!state.rate) state.rate = snap.usdToInr || 85;
+  if (state.rate != null) delete state.rate; // old single INR override; rates now come from the price file per currency
+  state.rates = state.rates || {};
   if (location.hash.startsWith("#s=")) history.replaceState(null, "", location.pathname);
   renderStatus(); applyTopUI(); renderSettings(); renderExplain(); renderAll();
 }

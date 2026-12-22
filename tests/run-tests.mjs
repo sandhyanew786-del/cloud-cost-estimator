@@ -56,6 +56,9 @@ await test("snapshot: every VM price and live meter resolves from all three sour
   for (const c of [...s.compute, s.storage]) for (const p of ["aws", "azure", "gcp"]) assert.equal(c.providers[p].ok, true, `${c.id}/${p}: ${c.providers[p].error}`);
   for (const m of METERS.filter((m) => m.live && m.live.source !== "vm-compute")) assert.equal(s.meters[m.id].ok, true, `${m.id}: ${s.meters[m.id].error}`);
   assert.equal(s.usdToInr, 86.5);
+  assert.equal(s.fx.EUR, 0.92);
+  assert.equal(s.fx.USD, 1);
+  assert.equal(s.fx.AUD, undefined); // a currency the API doesn't return is left out, not guessed
 });
 
 await test("snapshot picks the right product among decoys", async () => {

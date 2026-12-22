@@ -31,6 +31,10 @@ export const STORAGE = {
 
 export const AZURE_FX_PROBE_SKU = "Standard_D2s_v5";
 
+// Currencies the Azure Retail Prices API publishes. Exchange rates are worked out by
+// comparing the same VM's price in USD and in each currency (no key, no paid feed).
+export const CURRENCIES = ["INR", "EUR", "GBP", "AUD", "CAD", "JPY", "CHF", "CNY", "DKK", "NOK", "SEK", "NZD", "KRW", "BRL", "TWD", "RUB"];
+
 // ---- live lookup specs for the VM model ----
 export const awsEc2Spec = (instanceType) => ({
   productFamily: "Compute Instance",

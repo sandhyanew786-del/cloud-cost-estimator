@@ -1,5 +1,5 @@
 import {
-  REGIONS, COMPUTE_TIERS, STORAGE, AZURE_FX_PROBE_SKU,
+  REGIONS, COMPUTE_TIERS, STORAGE, AZURE_FX_PROBE_SKU, CURRENCIES,
   awsEc2Spec, AWS_S3_STANDARD, gcpCoreSpec, gcpRamSpec, gcsStandardSpec,
 } from "./config.js";
 import { METERS } from "../public/catalog.js";
@@ -38,7 +38,7 @@ export async function buildPriceSnapshot({ gcpApiKey, fetchImpl = fetch, log = (
   const azureVm = Promise.all(COMPUTE_TIERS.map((t) =>
     settle(azureQuery(azureVmFilter(az, t.azure), { fetchImpl }).then(pickAzureLinuxOnDemand))));
   const azureBlob = settle(azureQuery(azureBlobFilter(az), { fetchImpl }).then(pickAzureBlobHot));
-  const azureInr = settle(azureQuery(azureVmFilter(az, AZURE_FX_PROBE_SKU), { currency: "INR", fetchImpl }).then(pickAzureLinuxOnDemand));
+  const azureFx = Promise.all(CURRENCIES.map((c) => settle(azureQuery(azureVmFilter(az, AZURE_FX_PROBE_SKU), { currency: c, fetchImpl }).then(pickAzureLinuxOnDemand))));
   const byFilter = new Map();
   for (const m of METERS.filter((m) => m.live?.source === "azure")) {
     if (!byFilter.has(m.live.filter)) byFilter.set(m.live.filter, settle(azureQuery(m.live.filter, { fetchImpl })));
@@ -75,7 +75,7 @@ export async function buildPriceSnapshot({ gcpApiKey, fetchImpl = fetch, log = (
   const g = await settle(gcpResolve(gcpSpecs, gcpApiKey, { fetchImpl }));
   const gcpResults = Object.fromEntries(Object.keys(gcpSpecs).map((id) => [id, g.error ? { error: g.error } : g.value[id]]));
 
-  const [vmRes, blobRes, inrRes] = await Promise.all([azureVm, azureBlob, azureInr]);
+  const [vmRes, blobRes, fxRes] = await Promise.all([azureVm, azureBlob, azureFx]);
   const fromAzure = (res, sku) => {
     if (res.error) return fail(sku, res.error);
     if (!res.value) return fail(sku, "No matching price found");
@@ -126,15 +126,22 @@ export async function buildPriceSnapshot({ gcpApiKey, fetchImpl = fetch, log = (
     meters[m.id].live = !!src;
   }
 
-  let usdToInr = null;
+  // Exchange rates: the same Azure VM priced in USD and in each currency.
+  const fx = { USD: 1 };
   const usdProbe = compute.find((c) => c.providers.azure.sku === AZURE_FX_PROBE_SKU)?.providers.azure;
-  if (!inrRes.error && inrRes.value && usdProbe?.ok) usdToInr = Math.round((inrRes.value.price / usdProbe.price) * 100) / 100;
+  CURRENCIES.forEach((c, i) => {
+    const r = fxRes[i];
+    if (!r.error && r.value && usdProbe?.ok && r.value.price > 0) fx[c] = +(r.value.price / usdProbe.price).toPrecision(6);
+  });
+  const usdToInr = fx.INR != null ? Math.round(fx.INR * 100) / 100 : null;
 
   return {
     version: 3,
     fetchedAt: new Date().toISOString(),
     currency: "USD",
     usdToInr,
+    fx,
+    fxSource: "Azure Retail Prices API (same VM priced in each currency)",
     pricing: "On-demand / pay-as-you-go list prices",
     sources: {
       aws: "AWS Price List Bulk files (public)",
@@ -172,5 +179,6 @@ export function mergeWithPrevious(fresh, prev) {
     fresh.meters[id] = carry(fresh.meters[id], prev?.meters?.[id]);
   }
   if (fresh.usdToInr == null && prev?.usdToInr != null) fresh.usdToInr = prev.usdToInr;
+  fresh.fx = { ...(prev?.fx || {}), ...(prev?.usdToInr && !prev?.fx ? { INR: prev.usdToInr } : {}), ...(fresh.fx || {}) };
   return fresh;
 }

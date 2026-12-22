@@ -204,7 +204,9 @@ export function mockFetch({ fail = [], fx = 86.5, gcpKey = "test-gcp" } = {}) {
     const failing = fail.find((f) => u.includes(f));
     if (failing) return new Response("unavailable", { status: 503 });
     if (u.startsWith("https://prices.azure.com")) {
-      return Response.json({ Items: azureItems(u, u.includes("currencyCode='INR'") ? fx : 1) });
+      const cur = (u.match(/currencyCode='([A-Z]{3})'/) || [])[1] || "USD";
+      const rates = { USD: 1, INR: fx, EUR: 0.92, GBP: 0.79, JPY: 150 };
+      return Response.json({ Items: rates[cur] == null ? [] : azureItems(u, rates[cur]) });
     }
     if (u.startsWith("https://pricing.us-east-1.amazonaws.com")) {
       const m = u.match(/aws\/([^/]+)\/current\/(?:([^/]+)\/)?index\.json/);

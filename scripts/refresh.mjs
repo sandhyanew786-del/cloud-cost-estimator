@@ -21,7 +21,7 @@ try { prev = JSON.parse(fs.readFileSync(OUT, "utf8")); } catch {}
 const t0 = Date.now();
 const fresh = await buildPriceSnapshot({ gcpApiKey: process.env.GCP_API_KEY, log: (m) => console.log("  " + m) });
 const snap = mergeWithPrevious(fresh, prev);
-console.log(`\nFetched in ${((Date.now() - t0) / 1000).toFixed(0)} s · USD→INR (Azure reference): ${snap.usdToInr ?? "n/a"}\n`);
+console.log(`\nFetched in ${((Date.now() - t0) / 1000).toFixed(0)} s · exchange rates for ${Object.keys(snap.fx || {}).length} currencies (Azure reference): ${Object.entries(snap.fx || {}).map(([c, r]) => `${c} ${r}`).join(", ")}\n`);
 
 let failed = 0, warned = 0;
 const cell = (p) => {
