@@ -712,8 +712,9 @@ function renderStatus() {
   el.innerHTML = `<span><span class="dot"></span>Prices updated ${d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })} (${ago(snap.fetchedAt)})</span>`;
 }
 function applyTopUI() {
-  const curs = availableCurrencies();
-  if (!curs.includes(state.currency)) state.currency = curs.includes("INR") ? "INR" : "USD";
+  // Before prices load only USD is known: show the saved choice instead of overwriting it.
+  const curs = snap ? availableCurrencies() : [...new Set(["USD", state.currency])];
+  if (snap && !curs.includes(state.currency)) state.currency = curs.includes("INR") ? "INR" : "USD";
   $("curSel").innerHTML = curs.map((c) => `<option value="${c}" ${c === state.currency ? "selected" : ""}>${c} · ${esc(CUR_NAMES[c] || c)}</option>`).join("");
   $("rateBox").classList.toggle("show", state.currency !== "USD");
   $("rateLbl").textContent = `1 USD = ${curSymbol()}`;
