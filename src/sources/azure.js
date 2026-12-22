@@ -4,12 +4,18 @@ const AZURE_URL = "https://prices.azure.com/api/retail/prices";
 
 /* ----------------------------- Azure (no key) ----------------------------- */
 
-export async function azureQuery(filter, { currency = "USD", fetchImpl = fetch, maxPages = 30 } = {}) {
+export async function azureQuery(filter, { currency = "USD", fetchImpl = fetch, maxPages = 30, retryDelayMs = 1500 } = {}) {
   // Azure returns 100 items per page; follow NextPageLink so nothing on later pages is missed.
   let url = `${AZURE_URL}?currencyCode='${currency}'&$filter=${encodeURIComponent(filter)}`;
   const items = [];
   for (let page = 0; url && page < maxPages; page++) {
-    const res = await fetchImpl(url);
+    let res;
+    for (let attempt = 0; ; attempt++) {
+      res = await fetchImpl(url);
+      // Too many requests or a temporary server error: wait and try again (up to 4 times).
+      if ((res.status === 429 || res.status >= 500) && attempt < 4) { await new Promise((r) => setTimeout(r, retryDelayMs * 2 ** attempt)); continue; }
+      break;
+    }
     if (!res.ok) throw new Error(`Azure API returned HTTP ${res.status}`);
     const data = await res.json();
     if (Array.isArray(data.Items)) items.push(...data.Items);

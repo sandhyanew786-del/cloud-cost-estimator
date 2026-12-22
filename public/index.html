@@ -36,7 +36,19 @@
   .mode button.on { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
   .spacer { flex: 1; }
   .tools { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-  .region { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; font-size: 14px; color: var(--text); background: var(--card); cursor: help; }
+  .region { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; font-size: 14px; color: var(--text); background: var(--card); cursor: pointer; font: inherit; max-width: 240px; }
+  .region span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .region:hover { border-color: var(--accent); }
+  .region-wrap { position: relative; }
+  .region-pop { position: absolute; top: calc(100% + 8px); left: 0; z-index: 50; width: min(440px, 92vw); padding: 18px 18px 14px; box-shadow: 0 12px 40px rgba(0,0,0,.25); }
+  .region-pop[hidden] { display: none; }
+  .region-pop h3 { margin: 0 0 4px; font-size: 16px; }
+  .region-pop .sub { margin: 0 0 12px; color: var(--muted); font-size: 13px; line-height: 1.45; }
+  .region-pop label.rp { display: block; margin-bottom: 10px; font-size: 13px; font-weight: 600; }
+  .region-pop label.rp select { display: block; width: 100%; margin-top: 4px; font-weight: 500; }
+  .region-pop .rp-note { display: block; font-weight: 400; color: var(--muted); font-size: 12px; margin-top: 3px; min-height: 0; }
+  .region-pop .rp-grid { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 4px; }
+  .region-pop .rp-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 6px; }
   .cur { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; }
   .cur button { border: 0; background: none; cursor: pointer; padding: 4px 4px; color: var(--muted); font-weight: 600; }
   .cur button.on { color: var(--text); }
@@ -245,7 +257,7 @@
   .print-only { display: none; }
 
   /* ---------------- responsive ---------------- */
-  @media (max-width: 1360px) { .region { display: none; } }
+  @media (max-width: 1360px) { .region { max-width: 170px; } }
   @media (max-width: 1180px) { .btn .lbl { display: none; } }
   @media (max-width: 640px) { .hide-sm { display: none; } .tbl tr.total td { font-size: 15px; } .card { padding: 16px 18px 14px; } .card .total { margin-top: 6px; } }
   @media (max-width: 1280px) {
@@ -266,11 +278,12 @@
   @media (max-width: 640px) {
     body { font-size: 14.5px; }
     input, select { font-size: 16px; }
-    .topbar { position: static; }
+    .topbar { position: relative; z-index: 40; backdrop-filter: none; background: var(--bg); }
     .topbar-in, .page { padding-left: 14px; padding-right: 14px; }
     .brand { font-size: 17px; }
     .mode { margin-left: auto; }
-    .region { display: none; }
+    .region { max-width: 150px; padding: 6px 10px; }
+    .region-pop { position: fixed; left: 4vw; right: 4vw; top: 70px; width: auto; max-height: 80vh; overflow: auto; }
     .btn .lbl { display: none; }
     .hero { padding: 18px; }
     .hero h2 { font-size: 17px; }
@@ -374,10 +387,24 @@
     </div>
     <div class="spacer"></div>
     <div class="tools">
-      <span class="region" title="Prices are for AWS Mumbai (ap-south-1), Azure Central India (Pune) and Google Cloud Mumbai (asia-south1)">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
-        India regions
-      </span>
+      <div class="region-wrap">
+        <button class="region" id="regionBtn" type="button" aria-haspopup="dialog" aria-expanded="false" title="Choose the cloud regions to price">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+          <span id="regionLbl">India</span>
+        </button>
+        <div class="panel region-pop" id="regionPop" role="dialog" aria-label="Regions" hidden>
+          <h3>Regions</h3>
+          <p class="sub">Pick a location and each cloud uses its nearest region. You can also choose each cloud's region yourself.</p>
+          <label class="rp">Location<select id="locSel"></select></label>
+          <div class="rp-grid">
+            <label class="rp">AWS<select data-reg="aws"></select><span class="rp-note" id="regNote-aws"></span></label>
+            <label class="rp">Azure<select data-reg="azure"></select><span class="rp-note" id="regNote-azure"></span></label>
+            <label class="rp">Google Cloud<select data-reg="gcp"></select><span class="rp-note" id="regNote-gcp"></span></label>
+          </div>
+          <p class="sub" id="regMissing" hidden>Only India is available until the next daily price update adds every region.</p>
+          <div class="rp-foot"><button class="btn" type="button" id="regReset">Reset to India</button><button class="btn primary" type="button" id="regDone">Done</button></div>
+        </div>
+      </div>
       <label class="cur" title="Currency"><span class="sr">Currency</span><select id="curSel" aria-label="Currency"></select></label>
       <label class="rate" id="rateBox"><span id="rateLbl">1 USD =</span> <input id="rate" type="number" min="0" step="any"></label>
       <div class="period">
@@ -508,7 +535,7 @@
 
     </div>
 
-    <footer>Estimates only, using standard pay-as-you-go prices in India regions. Taxes such as 18% GST are not included.</footer>
+    <footer>Estimates only, using standard pay-as-you-go prices in the chosen regions (<span class="regionTxt">India</span>). Taxes such as GST or VAT are not included.</footer>
   </section>
 
   <!-- ============================ SERVERS ============================ -->
@@ -565,6 +592,7 @@
 import { PROVIDERS, HOURS_PER_MONTH, lineCost, totals } from "./estimate.js";
 import { COMPONENTS, OPTIONS, chosenOption, isActive, serviceFor, noteFor, DEFAULT_WORKLOAD, scaleWorkload, derive, flexInstanceMb } from "./catalog.js";
 import { serverlessTotals } from "./serverless.js";
+import { REGION_LIST, DEFAULT_REGIONS, regionInfo, regionLabel, nearestRegion, distanceKm } from "./regions.js";
 
 const API = window.PRICES_API || "./prices.json";
 const NAMES = { aws: "AWS", azure: "Azure", gcp: "Google Cloud" };
@@ -592,10 +620,13 @@ const ICONS = {
 };
 const icon = (id, size = 18) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[id] || ""}</svg>`;
 
-let snap = null;
+let snap = null;      // prices for the chosen regions (what every view reads)
+let baseSnap = null;  // India prices from prices.json
+let regionIndex = null;                 // regions/index.json: which regions have prices
+const regionCache = new Map();          // "aws|eu-west-1" → that region's prices
 const freshWorkload = () => ({ ...DEFAULT_WORKLOAD, choices: { ...DEFAULT_WORKLOAD.choices } });
 const defaults = () => ({
-  tab: "serverless", pane: "breakdown", currency: "INR", rates: {}, applyFree: true, provider: "aws", period: "month", asideOpen: true,
+  tab: "serverless", pane: "breakdown", currency: "INR", rates: {}, regions: { ...DEFAULT_REGIONS }, place: null, applyFree: true, provider: "aws", period: "month", asideOpen: true,
   workload: freshWorkload(),
   lines: [{ resourceId: "gp-2-8", qty: 2, amount: HOURS_PER_MONTH }, { resourceId: "object-std", qty: 1, amount: 500 }],
 });
@@ -609,7 +640,7 @@ function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); 
 
 /* ------------------------------ share link ------------------------------ */
 function toLink() {
-  const data = { w: state.workload, f: state.applyFree, c: state.currency, p: state.period, t: state.tab, l: state.lines };
+  const data = { w: state.workload, f: state.applyFree, c: state.currency, p: state.period, t: state.tab, l: state.lines, r: state.regions };
   const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(data)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   return `${location.origin}${location.pathname}#s=${b64}`;
 }
@@ -622,6 +653,7 @@ function fromLink() {
     if (d.w && typeof d.w === "object") out.workload = d.w;
     if (typeof d.f === "boolean") out.applyFree = d.f;
     if (typeof d.c === "string" && /^[A-Z]{3}$/.test(d.c)) out.currency = d.c;
+    if (d.r && typeof d.r === "object") out.regions = Object.fromEntries(["aws", "azure", "gcp"].map((p) => [p, regionInfo(p, d.r[p]) ? d.r[p] : DEFAULT_REGIONS[p]]));
     if (d.p === "month" || d.p === "year") out.period = d.p;
     if (d.t === "serverless" || d.t === "vm" || d.t === "reco") out.tab = d.t;
     if (Array.isArray(d.l)) out.lines = d.l.filter((x) => x && typeof x.resourceId === "string").map((x) => ({ resourceId: x.resourceId, qty: +x.qty || 0, amount: +x.amount || 0 }));
@@ -849,7 +881,7 @@ function renderExec(el, s) {
     .filter(Boolean).join("\n").replace(/<[^>]+>/g, "");
 }
 function fineLine() {
-  return `Estimate from on-demand list prices for India regions (prices as of ${priceDate()}), before 18% GST, discounts and commitment plans.`;
+  return `Estimate from on-demand list prices for ${regionsText()} (prices as of ${priceDate()}), before tax, discounts and commitment plans.`;
 }
 function closeOrClear(lo, hi, B) {
   if (!lo || !hi || lo === hi) return null;
@@ -961,6 +993,90 @@ function execVm() {
       ? `Ask ${NAMES[lo]} for 1- and 3-year commitment pricing on the always-on servers before the budget is approved.`
       : `Validate the ${NAMES[lo]} estimate with the provider's own calculator before the budget is approved.`;
   return out;
+}
+
+/* ------------------------------ regions ------------------------------ */
+const PROV = ["aws", "azure", "gcp"];
+const isDefaultRegions = () => PROV.every((p) => state.regions[p] === DEFAULT_REGIONS[p]);
+const usableCodes = (p) => regionIndex ? regionIndex[p].filter((r) => r.usable).map((r) => r.code) : [DEFAULT_REGIONS[p]];
+function regionsText() {
+  if (isDefaultRegions()) return "India";
+  const cities = PROV.map((p) => regionInfo(p, state.regions[p])?.city || state.regions[p]);
+  if (new Set(cities).size === 1) return `${regionLabel("aws", state.regions.aws)}`;
+  return PROV.map((p, i) => `${NAMES[p]} ${cities[i]}`).join(", ");
+}
+function regionsShort() {
+  if (isDefaultRegions()) return "India";
+  const cities = [...new Set(PROV.map((p) => regionInfo(p, state.regions[p])?.city || state.regions[p]))];
+  return cities.join(" · ");
+}
+async function loadRegionPart(p, code) {
+  const k = `${p}|${code}`;
+  if (!regionCache.has(k)) regionCache.set(k, fetch(`./regions/${p}/${code}.json`, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+  return regionCache.get(k);
+}
+// Rebuild `snap` from India prices with each cloud's chosen region swapped in.
+async function applyRegions() {
+  if (!baseSnap) return;
+  const s = JSON.parse(JSON.stringify(baseSnap));
+  for (const p of PROV) {
+    const code = state.regions[p];
+    if (code === DEFAULT_REGIONS[p]) continue;
+    const part = await loadRegionPart(p, code);
+    if (!part) { state.regions[p] = DEFAULT_REGIONS[p]; toast(`Prices for that ${NAMES[p]} region aren't available yet`); continue; }
+    for (const row of s.compute) if (part.compute[row.id]) row.providers[p] = part.compute[row.id];
+    if (part.storage) s.storage.providers[p] = part.storage;
+    for (const [id, it] of Object.entries(part.meters || {})) if (it) s.meters[id] = it;
+  }
+  for (const p of PROV) s.regions[p] = { code: state.regions[p], label: regionLabel(p, state.regions[p]) };
+  snap = s;
+}
+function renderRegionUI() {
+  const lbl = regionsText();
+  $("regionLbl").textContent = regionsShort();
+  $("regionBtn").title = `Prices for ${PROV.map((p) => `${NAMES[p]} ${regionLabel(p, state.regions[p])} (${state.regions[p]})`).join(", ")}. Click to change.`;
+  document.querySelectorAll(".regionTxt").forEach((el) => (el.textContent = lbl));
+  $("regMissing").hidden = !!regionIndex;
+  const groups = ["Asia Pacific", "Middle East", "Europe", "Africa", "North America", "South America"];
+  const opts = (list, sel) => groups.map((g) => {
+    const items = list.filter((r) => r.geo === g);
+    return items.length ? `<optgroup label="${g}">${items.map((r) => `<option value="${r.value}" ${r.value === sel ? "selected" : ""}>${esc(r.text)}</option>`).join("")}</optgroup>` : "";
+  }).join("");
+  for (const p of PROV) {
+    const codes = usableCodes(p);
+    const list = REGION_LIST[p].filter((r) => codes.includes(r.code)).map((r) => ({ geo: r.geo, value: r.code, text: `${r.city}${r.city === r.country ? "" : `, ${r.country}`} · ${r.code}` }));
+    document.querySelector(`[data-reg="${p}"]`).innerHTML = opts(list, state.regions[p]);
+    const here = regionInfo(p, state.regions[p]), place = state.place && regionInfo(state.place.p, state.place.code);
+    const d = here && place ? distanceKm(here, place) : 0;
+    $(`regNote-${p}`).textContent = place && d > 100 ? `Nearest ${NAMES[p]} region, about ${fmtN(Math.round(d / 50) * 50)} km from ${place.city}` : "";
+  }
+  // Location list: every place any cloud has a region (deduplicated by city and country).
+  const seen = new Map();
+  for (const p of PROV) for (const r of REGION_LIST[p]) {
+    if (!usableCodes(p).includes(r.code)) continue;
+    const key = `${r.city}|${r.country}`;
+    if (!seen.has(key)) seen.set(key, { geo: r.geo, value: `${p}:${r.code}`, text: `${r.city}${r.city === r.country ? "" : `, ${r.country}`}` });
+  }
+  const places = [...seen.values()].sort((a, b) => a.text.localeCompare(b.text));
+  const selPlace = state.place ? `${state.place.p}:${state.place.code}` : "";
+  $("locSel").innerHTML = `<option value="">${state.place ? "Choose a location…" : "Custom (choose below)"}</option>` + opts(places, selPlace);
+}
+async function setRegions(next, place = state.place) {
+  state.regions = { ...state.regions, ...next };
+  state.place = place;
+  await applyRegions(); renderRegionUI(); renderAll(); save();
+}
+function openRegions(open) {
+  const pop = $("regionPop");
+  pop.hidden = !open; $("regionBtn").setAttribute("aria-expanded", String(open));
+  if (!open) return;
+  renderRegionUI();
+  // Keep the panel inside the window on narrower screens.
+  pop.style.left = "0px";
+  if (getComputedStyle(pop).position !== "fixed") {
+    const over = pop.getBoundingClientRect().right - (innerWidth - 12);
+    if (over > 0) pop.style.left = `${-over}px`;
+  } else pop.style.left = "";
 }
 
 /* ------------------------------ users + presets ------------------------------ */
@@ -1265,7 +1381,7 @@ function renderPrintHead() {
   const d = new Date();
   $("printHead").innerHTML = `<h1 style="margin:0 0 4px;font-size:20px">Cloud Cost Estimator</h1>
     <p style="margin:0 0 14px;color:#4b5563">${state.tab === "vm" ? "Servers (VMs)" : `${fmtN(state.workload.users)} monthly active users · ${esc(ARCH.find((a) => a.id === archMatch())?.label || "Custom architecture")}`}
-    · ${state.period === "year" ? "Yearly" : "Monthly"} cost in ${state.currency} · India regions · ${d.toLocaleDateString(undefined, { dateStyle: "medium" })}</p>`;
+    · ${state.period === "year" ? "Yearly" : "Monthly"} cost in ${state.currency} · ${esc(regionsText())} · ${d.toLocaleDateString(undefined, { dateStyle: "medium" })}</p>`;
 }
 
 function renderAll() { if (!snap) return; renderServerless(); renderVm(); if (state.tab === "reco") renderReco(); }
@@ -1281,6 +1397,17 @@ document.addEventListener("click", (e) => {
 });
 document.querySelectorAll(".tabbar .t").forEach((b) => b.onclick = () => { state.pane = b.dataset.pane; applyTopUI(); save(); });
 $("curSel").onchange = (e) => { state.currency = e.target.value; applyTopUI(); renderAll(); };
+$("regionBtn").onclick = (e) => { e.stopPropagation(); openRegions($("regionPop").hidden); };
+$("regDone").onclick = () => openRegions(false);
+$("regReset").onclick = () => setRegions({ ...DEFAULT_REGIONS }, null);
+$("locSel").onchange = (e) => {
+  if (!e.target.value) return;
+  const [p, code] = e.target.value.split(":"), point = regionInfo(p, code);
+  setRegions(Object.fromEntries(PROV.map((q) => [q, nearestRegion(q, point, usableCodes(q))?.code || DEFAULT_REGIONS[q]])), { p, code });
+};
+document.querySelectorAll("[data-reg]").forEach((sel) => (sel.onchange = (e) => setRegions({ [e.target.dataset.reg]: e.target.value }, null)));
+document.addEventListener("click", (e) => { if (!$("regionPop").hidden && !e.target.closest(".region-wrap")) openRegions(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("regionPop").hidden) openRegions(false); });
 $("rate").addEventListener("input", (e) => {
   if (state.currency === "USD") return;
   const v = Number(e.target.value), rates = { ...(state.rates || {}) };
@@ -1370,7 +1497,7 @@ async function boot() {
   try {
     const res = await fetch(API, { cache: "no-cache" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    snap = await res.json();
+    baseSnap = snap = await res.json();
   } catch (err) {
     $("status").textContent = "Prices unavailable";
     const b = $("banner");
@@ -1383,7 +1510,12 @@ async function boot() {
   if (state.rate != null) delete state.rate; // old single INR override; rates now come from the price file per currency
   state.rates = state.rates || {};
   if (location.hash.startsWith("#s=")) history.replaceState(null, "", location.pathname);
-  renderStatus(); applyTopUI(); renderSettings(); renderExplain(); renderAll();
+  state.regions = { ...DEFAULT_REGIONS, ...(state.regions || {}) };
+  try { const r = await fetch("./regions/index.json", { cache: "no-cache" }); regionIndex = r.ok ? await r.json() : null; } catch { regionIndex = null; }
+  if (!regionIndex) { state.regions = { ...DEFAULT_REGIONS }; state.place = null; }
+  else for (const p of PROV) if (!usableCodes(p).includes(state.regions[p])) state.regions[p] = DEFAULT_REGIONS[p];
+  await applyRegions();
+  renderStatus(); applyTopUI(); renderRegionUI(); renderSettings(); renderExplain(); renderAll();
 }
 boot();
 </script>

@@ -38,7 +38,7 @@ export const GLOSSARY = [
   { term: "More per month than …", text: "On a card: how much more that cloud costs per month than the cheapest one, for the same workload." },
   { term: "Serverless", text: "You never manage a server; the cloud runs your code or data only when needed and bills per use." },
   { term: "Free allowance", text: "Usage each provider gives away every month, such as 1 million Lambda requests." },
-  { term: "Region", text: "The data centre location prices are taken from: Mumbai for AWS and Google Cloud, Pune for Azure." },
+  { term: "Region", text: "The data centre location prices are taken from. Pick it with the Regions button at the top; each cloud uses its own nearest region." },
   { term: "Request", text: "One call from the app to the backend, such as loading a page of results." },
   { term: "Read / write", text: "Fetching one record from the database, or saving one." },
   { term: "GB-month", text: "Storing 1 GB for a whole month." },
@@ -97,7 +97,7 @@ export const OPTIONS = {
       notes: {
         aws: "Amazon S3 (Simple Storage Service), Standard class.",
         azure: "Hot is the tier for files used often. LRS keeps 3 copies in one data centre, the cheapest option.",
-        gcp: "Google Cloud Storage, Standard class, in the Mumbai region." } },
+        gcp: "Google Cloud Storage, Standard class, in the chosen region." } },
     { id: "infrequent", label: "Infrequent access", pays: "each GB stored per month (cheaper), plus a fee when files are read back",
       services: { aws: "S3 Standard-IA", azure: "Blob Storage (Cool LRS)", gcp: "Cloud Storage Nearline" },
       notes: {
@@ -227,16 +227,16 @@ const DAYS = 30; // Firestore free quotas are daily; approximated as 30 days.
 
 export const METERS = [
   /* ------------------------------- AWS ------------------------------- */
-  { id: "aws.cf.transfer", provider: "aws", component: "frontend", label: "CloudFront data transfer out (India)", unit: "GB",
+  { id: "aws.cf.transfer", provider: "aws", component: "frontend", label: "CloudFront data transfer out", unit: "GB",
     usage: (w) => w.transferGb, free: () => 1000,
     live: { source: "aws", service: "AmazonCloudFront", region: null,
       spec: { productFamily: "Data Transfer", attrs: [{ key: "fromLocation", value: "India" }, { key: "transferType", value: "CloudFront Outbound" }] } },
-    ref: null, note: "Always-free 1 TB/month (verify current CloudFront plan terms)." },
+    ref: { price: 0.085, note: "$0.085 per GB, first 10 TB (United States and Europe rate, CloudFront pricing page)" }, note: "Always-free 1 TB/month (verify current CloudFront plan terms)." },
   { id: "aws.cf.requests", provider: "aws", component: "frontend", label: "CloudFront HTTPS requests", unit: "request",
     usage: (w, d) => d.staticRequests, free: () => 10_000_000,
     live: { source: "aws", service: "AmazonCloudFront", region: null,
       spec: { productFamily: "Request", attrs: [{ key: "usagetype", regex: "/^IN-Requests-Tier2-HTTPS$/" }] } },
-    ref: null },
+    ref: { price: 0.000001, note: "$0.01 per 10,000 HTTPS requests (United States rate, CloudFront pricing page)" } },
   { id: "aws.apigw.requests", option: "functions", provider: "aws", component: "api", label: "API Gateway HTTP API requests", unit: "request",
     usage: (w, d) => d.requests, free: () => 0,
     live: { source: "aws", service: "AmazonApiGateway", region: "ap-south-1",

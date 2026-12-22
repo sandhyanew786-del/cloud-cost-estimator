@@ -11,23 +11,22 @@ permissions:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm install --omit=dev
-      - name: Fetch prices from AWS, Azure and Google Cloud
-        run: npm run refresh
+      - name: Fetch prices from AWS, Azure and Google Cloud (every region)
+        run: npm run refresh -- --all-regions
         env:
           GCP_API_KEY: ${{ secrets.GCP_API_KEY }}
       - name: Commit updated prices
         run: |
           git config user.name  "price-refresh-bot"
           git config user.email "price-refresh-bot@users.noreply.github.com"
-          git add public/prices.json
+          git add public/prices.json public/regions
           git diff --cached --quiet && echo "No changes" && exit 0
           git commit -m "Refresh cloud prices ($(date -u +%Y-%m-%d))"
           git push
-    

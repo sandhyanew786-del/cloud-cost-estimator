@@ -1,6 +1,7 @@
 // Offline tests with mocked AWS / Azure / Google responses:  npm test
 import assert from "node:assert/strict";
-import { buildPriceSnapshot, mergeWithPrevious } from "../src/prices.js";
+import { buildPriceSnapshot, mergeWithPrevious, fetchRegions, mergePart } from "../src/prices.js";
+import { REGION_LIST, nearestRegion, retarget, regionInfo } from "../public/regions.js";
 import { pickAzureLinuxOnDemand, pickAzureMeter, azureUnitDivisor } from "../src/sources/azure.js";
 import { productMatches } from "../src/sources/aws.js";
 import { skuMatches, skuPrice, pickRegional } from "../src/sources/gcp.js";
@@ -215,6 +216,61 @@ await test("Google Cloud Run (instance-based) and Cloud SQL fall back to publish
     assert.equal(r.source, "reference", k);
   }
   assert.equal(METERS.find((m) => m.id === "gcp.runinst.cpu").free(), 240000);
+});
+
+/* ---------------- every region ---------------- */
+await test("regions: one run prices several regions, each AWS file once, queries target the right region", async () => {
+  const base = mockFetch({}), seen = [];
+  // The mock only has India data, so answer other regions with it, but record what was asked for.
+  const fetchImpl = (url) => {
+    const u = decodeURIComponent(String(url)); seen.push(u);
+    return base(u.replace(/\/current\/(eu-west-1|us-east-1)\//, "/current/ap-south-1/").replace(/'westeurope'/g, "'centralindia'"));
+  };
+  const parts = await fetchRegions({ regions: { aws: ["ap-south-1", "eu-west-1"], azure: ["centralindia", "westeurope"], gcp: ["asia-south1", "europe-west1"] }, gcpApiKey: "test-gcp", fetchImpl });
+  for (const code of ["ap-south-1", "eu-west-1"]) {
+    for (const [id, it] of Object.entries(parts.aws[code].compute)) assert.equal(it.ok, true, `aws ${code} ${id}: ${it.error}`);
+    assert.equal(parts.aws[code].meters["aws.lambda.requests"].ok, true);
+  }
+  assert.ok(seen.some((u) => u.includes("/AmazonEC2/current/eu-west-1/")), "EU EC2 file requested");
+  assert.equal(seen.filter((u) => u.includes("/AmazonEC2/current/ap-south-1/")).length, 1, "each AWS file fetched once");
+  assert.equal(seen.filter((u) => /AmazonCloudFront\/current\/index\.json/.test(u)).length, 1, "global CloudFront file fetched once for all regions");
+  assert.ok(seen.some((u) => u.includes("armRegionName eq 'westeurope'")), "Azure queried for West Europe");
+  assert.equal(parts.azure.westeurope.meters["azure.func.executions"].ok, true);
+  assert.equal(parts.azure.westeurope.meters["azure.entra.mau"].ok, true, "global Entra price shared by every region");
+  // Google has no Belgium SKUs in the mock: those prices are missing, nothing crashes, Mumbai still fine.
+  assert.equal(parts.gcp["asia-south1"].meters["gcp.run.requests"].ok, true);
+  assert.equal(parts.gcp["europe-west1"].meters["gcp.run.requests"].ok, true, "worldwide SKU applies to every region");
+  assert.equal(parts.gcp["europe-west1"].meters["gcp.fs.reads"].ok, false, "a Mumbai-only SKU is not used for Belgium");
+});
+
+await test("regions: retarget swaps region codes, CloudFront zone and Google place name", () => {
+  const cf = METERS.find((m) => m.id === "aws.cf.transfer").live;
+  assert.match(JSON.stringify(retarget("aws", cf, regionInfo("aws", "eu-west-2"))), /"value":"Europe"/);
+  const cfr = METERS.find((m) => m.id === "aws.cf.requests").live;
+  assert.match(JSON.stringify(retarget("aws", cfr, regionInfo("aws", "ap-northeast-1"))), /\^JP-Requests/);
+  const lam = METERS.find((m) => m.id === "aws.lambda.requests").live;
+  assert.equal(retarget("aws", lam, regionInfo("aws", "us-east-1")).region, "us-east-1");
+  const fn = METERS.find((m) => m.id === "azure.func.executions").live;
+  assert.match(retarget("azure", fn, regionInfo("azure", "japaneast")).filter, /armRegionName eq 'japaneast'/);
+  const fs = METERS.find((m) => m.id === "gcp.fs.reads").live;
+  const g = retarget("gcp", fs, regionInfo("gcp", "europe-west3"));
+  assert.equal(g.spec.region, "europe-west3"); assert.equal(g.spec.regionName, "Frankfurt");
+});
+
+await test("regions: nearest-region matching and a complete catalogue", () => {
+  assert.equal(nearestRegion("azure", regionInfo("aws", "ap-south-1")).code, "westindia");
+  assert.equal(nearestRegion("gcp", regionInfo("aws", "eu-central-1")).code, "europe-west3");
+  assert.equal(nearestRegion("aws", regionInfo("gcp", "australia-southeast1")).code, "ap-southeast-2");
+  for (const p of ["aws", "azure", "gcp"]) assert.equal(new Set(REGION_LIST[p].map((r) => r.code)).size, REGION_LIST[p].length, `${p}: no duplicate codes`);
+  assert.ok(REGION_LIST.aws.length >= 30 && REGION_LIST.azure.length >= 50 && REGION_LIST.gcp.length >= 40);
+});
+
+await test("regions: a failed region keeps yesterday's prices", () => {
+  const prev = { compute: { "gp-2-8": { sku: "m6i.large", price: 0.1, ok: true, asOf: "2026-12-20" } }, storage: { sku: "S3", price: 0.02, ok: true }, meters: {} };
+  const fresh = { compute: { "gp-2-8": { sku: "m6i.large", price: null, ok: false, error: "HTTP 503" } }, storage: { sku: "S3", price: 0.023, ok: true }, meters: {} };
+  const m = mergePart(fresh, prev, "2026-12-22", "2026-12-21");
+  assert.equal(m.compute["gp-2-8"].price, 0.1); assert.equal(m.compute["gp-2-8"].stale, true);
+  assert.equal(m.storage.price, 0.023);
 });
 
 console.log(`\n${passed} tests passed`);
