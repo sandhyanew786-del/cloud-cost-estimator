@@ -295,6 +295,34 @@
     .vm-table td.rm-cell { position: absolute; right: 6px; top: 6px; }
   }
 
+  /* ---------------- recommendations ---------------- */
+  .reco-head { padding: 20px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+  .reco-head h2 { margin: 0; font-size: 20px; }
+  .reco-head p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+  .reco-head .spacer { flex: 1; }
+  .reco-sec { margin-top: 18px; }
+  .reco-sec > h3 { margin: 0 0 4px; font-size: 17px; }
+  .reco-sec > .sub { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+  .reco-call { padding: 16px 20px; margin-bottom: 12px; border-left: 0; background: color-mix(in srgb, var(--rank1) 8%, var(--card)); border: 1px solid color-mix(in srgb, var(--rank1) 40%, var(--line)); border-radius: var(--radius); font-size: 15px; line-height: 1.5; }
+  .reco-call.neutral { background: var(--card2); border-color: var(--line); }
+  .reco-call b { font-weight: 700; }
+  .reco-tbl td.num, .reco-tbl th.num { text-align: right; white-space: nowrap; }
+  .reco-tbl tr.mine { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+  .reco-tbl .tag { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; margin-left: 8px; vertical-align: middle; }
+  .reco-tbl .tag.you { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .reco-tbl .tag.best { color: var(--rank1); background: color-mix(in srgb, var(--rank1) 14%, transparent); }
+  .reco-tbl .muted { color: var(--muted); font-size: 13px; display: block; margin-top: 2px; }
+  .reco-tbl .win { font-weight: 700; }
+  .save-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .save-list li { padding: 14px 18px; display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: center; }
+  .save-list .what { font-weight: 600; font-size: 15px; }
+  .save-list .why { grid-column: 1; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+  .save-list .amt { grid-row: 1 / span 2; grid-column: 2; font-weight: 700; font-size: 17px; color: var(--good); text-align: right; white-space: nowrap; }
+  .save-list .amt small { display: block; font-weight: 500; font-size: 12px; color: var(--muted); }
+  .reco-note { color: var(--muted); font-size: 13px; margin: 10px 2px 0; }
+  .reco-wrap { overflow-x: auto; }
+  @media (max-width: 640px) { .save-list li { grid-template-columns: 1fr; } .save-list .amt { grid-row: auto; grid-column: 1; text-align: left; } .reco-head { padding: 16px 18px; } }
+
   /* ---------------- executive summary ---------------- */
   .exec { margin-top: 18px; padding: 18px 20px; }
   .exec-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
@@ -340,6 +368,7 @@
     <div class="mode" role="tablist" aria-label="What to estimate" id="modeSeg">
       <button data-tab="serverless" role="tab">Web app</button>
       <button data-tab="vm" role="tab">Servers (VMs)</button>
+      <button data-tab="reco" role="tab">Recommendations</button>
     </div>
     <div class="spacer"></div>
     <div class="tools">
@@ -499,6 +528,34 @@
     </div>
     <footer>Estimates only, for Linux servers at pay-as-you-go prices (730 hours = running all month). Taxes, data transfer and discounts are not included.</footer>
   </section>
+
+  <!-- ============================ RECOMMENDATIONS ============================ -->
+  <section class="view" id="tab-reco">
+    <div class="panel reco-head">
+      <div><h2>Recommendations</h2><p id="recoFor"></p></div>
+      <span class="spacer"></span>
+      <button class="btn" id="recoEdit" type="button">Change setup</button>
+    </div>
+    <div class="reco-sec">
+      <h3>Ideal setup for your users</h3>
+      <p class="sub">Every app type priced on all three clouds for the same users and usage.</p>
+      <div id="recoIdealCall"></div>
+      <div class="panel reco-wrap"><table class="tbl reco-tbl stack" id="recoIdeal"></table></div>
+      <p class="reco-note">Switch only if the app type suits what you are building: serverless suits most new apps, a SQL database suits structured records such as orders, and always-on servers suit existing apps moved as they are.</p>
+    </div>
+    <div class="reco-sec">
+      <h3>As you grow</h3>
+      <p class="sub">Your current setup at larger user counts, with the same usage per user.</p>
+      <div id="recoGrowCall"></div>
+      <div class="panel reco-wrap"><table class="tbl reco-tbl stack" id="recoGrow"></table></div>
+    </div>
+    <div class="reco-sec">
+      <h3>Ways to save</h3>
+      <p class="sub">Changes that would lower the bill on your cheapest cloud, largest saving first.</p>
+      <ul class="save-list" id="recoSave"></ul>
+    </div>
+    <footer>Recommendations use the same prices and calculations as the Web app estimate. Estimates only, before 18% GST and discounts.</footer>
+  </section>
 </div>
 </div>
 </main>
@@ -566,7 +623,7 @@ function fromLink() {
     if (typeof d.f === "boolean") out.applyFree = d.f;
     if (d.c === "INR" || d.c === "USD") out.currency = d.c;
     if (d.p === "month" || d.p === "year") out.period = d.p;
-    if (d.t === "serverless" || d.t === "vm") out.tab = d.t;
+    if (d.t === "serverless" || d.t === "vm" || d.t === "reco") out.tab = d.t;
     if (Array.isArray(d.l)) out.lines = d.l.filter((x) => x && typeof x.resourceId === "string").map((x) => ({ resourceId: x.resourceId, qty: +x.qty || 0, amount: +x.amount || 0 }));
     return out;
   } catch { return null; }
@@ -657,6 +714,105 @@ function rankedCards(el, totalsBy, { missingNote } = {}) {
     </div>`;
   }).join("");
   return order;
+}
+
+/* ------------------------------ recommendations ------------------------------ */
+// All rule-based: re-runs the same engine on variations of the current setup. No network calls.
+const SCALE_STEPS = [1, 2, 5, 10];
+function priceSetup(w) {
+  const t = serverlessTotals(w, snap, { applyFree: state.applyFree });
+  const ranked = PROVIDERS.filter((p) => !t.byProvider[p].incomplete).sort((a, b) => t.byProvider[a].total - t.byProvider[b].total);
+  return { t, ranked, best: ranked[0], bestTotal: ranked.length ? t.byProvider[ranked[0]].total : null };
+}
+const withChoices = (w, ch) => ({ ...w, choices: { ...w.choices, ...ch } });
+const atUsers = (w, n) => ({ ...scaleWorkload(w, n), choices: { ...w.choices } });
+const archLabelOf = (w) => ARCH.find((a) => Object.entries(a.choices).every(([k, v]) => w.choices[k] === v))?.label || "Custom setup";
+
+function renderReco() {
+  if (!snap) return;
+  const w = state.workload, cur = priceSetup(w);
+  $("recoFor").innerHTML = `For <b>${fmtN(w.users)}</b> monthly active users on <b>${esc(archLabelOf(w))}</b>, costs per ${perWord()} in ${state.currency}.`;
+
+  // 1. Ideal setup: every app type at the same users and usage
+  const rows = ARCH.map((a) => ({ a, r: priceSetup(withChoices(w, a.choices)) }));
+  const curId = archMatch();
+  if (curId === "custom") rows.unshift({ a: { id: "custom", label: "Your custom setup", choices: w.choices }, r: cur });
+  const valid = rows.filter((x) => x.r.best).sort((x, y) => x.r.bestTotal - y.r.bestTotal);
+  const top = valid[0], mine = rows.find((x) => x.a.id === curId);
+  $("recoIdeal").innerHTML = `<thead><tr><th>App type</th>${PROVIDERS.map((p) => `<th class="num">${NAMES[p]}</th>`).join("")}<th>Cheapest</th></tr></thead><tbody>` +
+    valid.map((x) => `<tr class="${x.a.id === curId ? "mine" : ""}"><td class="full">${esc(x.a.label)}${x.a.id === curId ? '<span class="tag you">Your setup</span>' : ""}${x === top ? '<span class="tag best">Lowest cost</span>' : ""}</td>` +
+      PROVIDERS.map((p) => { const b = x.r.t.byProvider[p]; return `<td class="num ${p === x.r.best ? "win" : ""}" data-label="${NAMES[p]}">${b.incomplete ? '<span class="muted">Price missing</span>' : money(b.total)}</td>`; }).join("") +
+      `<td data-label="Cheapest">${NAMES[x.r.best]}</td></tr>`).join("") + "</tbody>";
+  let call;
+  if (!top) call = `<div class="reco-call neutral">Prices could not be found for enough services to compare app types.</div>`;
+  else if (!mine || !mine.r.best || top.a.id === curId || top.r.bestTotal >= mine.r.bestTotal - 0.005)
+    call = `<div class="reco-call">Your current setup is already the <b>lowest-cost app type</b> for ${fmtN(w.users)} users: <b>${money(cur.bestTotal)} per ${perWord()}</b> on <b>${NAMES[cur.best]}</b>.</div>`;
+  else {
+    const save = mine.r.bestTotal - top.r.bestTotal;
+    call = `<div class="reco-call"><b>${esc(top.a.label)}</b> on <b>${NAMES[top.r.best]}</b> would cost <b>${money(top.r.bestTotal)} per ${perWord()}</b>, which is <b>${money(save)} less</b> than your setup's ${money(mine.r.bestTotal)} on ${NAMES[mine.r.best]}${mine.r.bestTotal > 0.005 ? ` (${save / mine.r.bestTotal >= 0.99 ? "nearly all of it" : `${Math.round((save / mine.r.bestTotal) * 100)}% lower`})` : ""}.
+      <div style="margin-top:10px"><button class="btn" type="button" data-use-arch="${top.a.id}">Use this setup</button></div></div>`;
+  }
+  $("recoIdealCall").innerHTML = call;
+
+  // 2. As you grow: current setup at 1x, 2x, 5x, 10x users
+  const steps = SCALE_STEPS.map((m) => { const n = Math.round(w.users * m); return { m, n, r: priceSetup(atUsers(w, n)) }; });
+  $("recoGrow").innerHTML = `<thead><tr><th>Users</th>${PROVIDERS.map((p) => `<th class="num">${NAMES[p]}</th>`).join("")}<th>Cheapest</th></tr></thead><tbody>` +
+    steps.map((x) => `<tr class="${x.m === 1 ? "mine" : ""}"><td class="full">${fmtN(x.n)}${x.m === 1 ? '<span class="tag you">Today</span>' : `<span class="muted">${x.m}× today</span>`}</td>` +
+      PROVIDERS.map((p) => { const b = x.r.t.byProvider[p]; return `<td class="num ${p === x.r.best ? "win" : ""}" data-label="${NAMES[p]}">${b.incomplete ? '<span class="muted">Price missing</span>' : money(b.total)}</td>`; }).join("") +
+      `<td data-label="Cheapest">${x.r.best ? NAMES[x.r.best] : "—"}</td></tr>`).join("") + "</tbody>";
+  const notes = [];
+  const leaders = steps.map((x) => x.r.best);
+  const change = steps.findIndex((x, i) => i > 0 && x.r.best && leaders[0] && x.r.best !== leaders[0]);
+  if (change > 0) {
+    const old = leaders[0], before = steps[change - 1].r.t.byProvider[old].byComponent, after = steps[change].r.t.byProvider[old].byComponent;
+    const why = activeParts().map((c) => [c, (after[c.id] || 0) - (before[c.id] || 0)]).sort((x, y) => y[1] - x[1])[0];
+    const reason = why && why[1] > 0.005 ? `, mainly because ${NAMES[old]}'s <b>${esc(why[0].plain.toLowerCase())}</b> cost (${esc(serviceFor(old, why[0].id, w))}) rises from ${money(before[why[0].id] || 0)} to ${money(after[why[0].id] || 0)}` : "";
+    notes.push(`The cheapest cloud changes from <b>${NAMES[old]}</b> to <b>${NAMES[steps[change].r.best]}</b> somewhere between ${fmtN(steps[change - 1].n)} and ${fmtN(steps[change].n)} users${reason}.`);
+  }
+  else if (leaders[0]) notes.push(`<b>${NAMES[leaders[0]]}</b> stays the cheapest cloud up to ${fmtN(steps.at(-1).n)} users.`);
+  const first = steps[0].r, last = steps.at(-1).r;
+  if (first.best && last.best && first.bestTotal > 0.005) {
+    const per0 = first.bestTotal / steps[0].n, per1 = last.bestTotal / steps.at(-1).n;
+    if (per1 < per0 * 0.8) notes.push(`Cost per user falls from ${money(per0, 2)} to ${money(per1, 2)} at 10× users, because fixed costs are shared by more people.`);
+    else if (per1 > per0 * 1.2) notes.push(`Cost per user rises from ${money(per0, 2)} to ${money(per1, 2)} at 10× users, as free allowances run out.`);
+  }
+  // tipping point between the current setup and the cheapest alternative app type
+  if (top && top.a.id !== curId) {
+    const grid = Array.from({ length: 25 }, (_, i) => Math.round(Math.pow(10, 2 + i * 4 / 24)));
+    let flip = null, prevMineCheaper = null;
+    for (const n of grid) {
+      const a = priceSetup(atUsers(w, n)).bestTotal, b = priceSetup(atUsers(withChoices(w, top.a.choices), n)).bestTotal;
+      if (a == null || b == null) continue;
+      const mineCheaper = a <= b;
+      if (prevMineCheaper !== null && mineCheaper !== prevMineCheaper) { flip = { n, mineCheaper }; break; }
+      prevMineCheaper = mineCheaper;
+    }
+    if (flip) notes.push(flip.mineCheaper
+      ? `Above roughly <b>${fmtN(flip.n)} users</b>, your current setup becomes cheaper than ${esc(top.a.label)}.`
+      : `Above roughly <b>${fmtN(flip.n)} users</b>, ${esc(top.a.label)} becomes cheaper than your current setup.`);
+  }
+  $("recoGrowCall").innerHTML = notes.length ? `<div class="reco-call neutral">${notes.join("<br>")}</div>` : "";
+
+  // 3. Ways to save on the cheapest cloud
+  const ideas = [];
+  if (cur.best) {
+    const p = cur.best, base = cur.t.byProvider[p].total;
+    const tryIt = (w2) => { const t2 = serverlessTotals(w2, snap, { applyFree: state.applyFree }).byProvider[p]; return t2.incomplete ? null : base - t2.total; };
+    const add = (save, what, why) => { if (save != null && save > 0.005 && save / Math.max(base, 1e-9) >= 0.02) ideas.push({ save, what, why }); };
+    const authCost = cur.t.byProvider[p].byComponent.auth || 0;
+    add(authCost, `Use your company's existing login`, `${esc(serviceFor(p, "auth", w))} charges per user. If the app can use a login system you already run, this cost goes away.`);
+    if (w.choices.storage === "standard") add(tryIt(withChoices(w, { storage: "infrequent" })), "Move files to infrequent-access storage", "Cheaper to store, a little dearer to read. Suits uploads and backups that are rarely opened.");
+    if (w.choices.monitoring === "on") add(tryIt(withChoices(w, { monitoring: "off" })), "Turn off logs if you don't need them", "Log storage is charged per GB. Keep it on for live apps you must troubleshoot.");
+    if (w.choices.api !== "functions") add(tryIt(withChoices(w, { api: "functions" })), "Use a pay-per-use (serverless) backend", "You pay only when the app is used instead of for an always-on server or container.");
+    if (w.choices.database === "sql") add(tryIt(withChoices(w, { database: "nosql" })), "Use a pay-per-use (NoSQL) database", "Avoids paying for a database server every hour. Suits apps without complex linked records.");
+    if (!state.applyFree) add(base - priceSetup(w).bestTotal, "Include the free monthly allowances", "Each cloud gives some usage free every month; the estimate currently ignores it.");
+    ideas.sort((a, b) => b.save - a.save);
+    const always = w.choices.api !== "functions" || w.choices.database === "sql";
+    $("recoSave").innerHTML = (ideas.length ? ideas.map((x) => `<li class="panel"><span class="what">${x.what}</span><span class="why">${x.why}</span>
+        <span class="amt">−${money(x.save)}<small>per ${perWord()} on ${NAMES[p]} (${Math.round((x.save / base) * 100)}%)</small></span></li>`).join("")
+      : `<li class="panel"><span class="what">No big savings found</span><span class="why">Your setup on ${NAMES[p]} is already lean for this usage.</span></li>`) +
+      (always ? `<li class="panel"><span class="what">Ask about 1- or 3-year commitment pricing</span><span class="why">Your setup includes always-on parts. ${NAMES[p]} offers lower prices if you commit to them for one or three years; these discounts are not included in the estimate.</span></li>` : "");
+  } else $("recoSave").innerHTML = `<li class="panel"><span class="what">Not enough prices to suggest savings</span></li>`;
 }
 
 /* ------------------------------ executive summary ------------------------------ */
@@ -1096,10 +1252,17 @@ function renderPrintHead() {
     · ${state.period === "year" ? "Yearly" : "Monthly"} cost in ${state.currency} · India regions · ${d.toLocaleDateString(undefined, { dateStyle: "medium" })}</p>`;
 }
 
-function renderAll() { if (!snap) return; renderServerless(); renderVm(); }
+function renderAll() { if (!snap) return; renderServerless(); renderVm(); if (state.tab === "reco") renderReco(); }
 
 /* ------------------------------ events ------------------------------ */
-document.querySelectorAll("#modeSeg button").forEach((b) => b.onclick = () => { state.tab = b.dataset.tab; applyTopUI(); save(); });
+document.querySelectorAll("#modeSeg button").forEach((b) => b.onclick = () => { state.tab = b.dataset.tab; applyTopUI(); if (state.tab === "reco") renderReco(); save(); });
+$("recoEdit").onclick = () => { state.tab = "serverless"; state.asideOpen = true; applyTopUI(); save(); };
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-use-arch]"); if (!b) return;
+  const a = ARCH.find((x) => x.id === b.dataset.useArch); if (!a) return;
+  state.workload.choices = { ...state.workload.choices, ...a.choices };
+  state.tab = "serverless"; applyTopUI(); renderSettings(); renderExplain(); renderAll(); toast(`Switched to ${a.label}`);
+});
 document.querySelectorAll(".tabbar .t").forEach((b) => b.onclick = () => { state.pane = b.dataset.pane; applyTopUI(); save(); });
 document.querySelectorAll("#curSeg button").forEach((b) => b.onclick = () => { state.currency = b.dataset.cur; applyTopUI(); renderAll(); });
 $("rate").addEventListener("input", (e) => { state.rate = Number(e.target.value) || state.rate; renderAll(); });
