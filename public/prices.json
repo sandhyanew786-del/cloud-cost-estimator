@@ -1,6 +1,6 @@
 {
  "version": 3,
- "fetchedAt": "2026-12-24T06:39:11.446Z",
+ "fetchedAt": "2026-12-25T06:49:23.172Z",
  "currency": "USD",
  "usdToInr": 92.91,
  "fx": {
@@ -57,21 +57,21 @@
      "ok": true,
      "unit": "Hrs",
      "detail": "$0.0448 per On Demand Linux t3.medium Instance Hour",
-     "asOf": "2026-12-24T06:39:11.445Z"
+     "asOf": "2026-12-25T06:49:23.172Z"
     },
     "azure": {
      "sku": "Standard_B2s",
      "price": 0.0448,
      "ok": true,
      "detail": "Virtual Machines BS Series",
-     "asOf": "2026-12-24T06:39:11.445Z"
+     "asOf": "2026-12-25T06:49:23.172Z"
     },
     "gcp": {
      "sku": "e2-medium",
      "price": 0.04024218,
      "ok": true,
      "detail": "1 × E2 Instance Core running in Mumbai + 4 GiB × E2 Instance Ram running in Mumbai",
-     "asOf": "2026-12-24T06:39:11.445Z"
+     "asOf": "2026-12-25T06:49:23.172Z"
     }
    }
   },
@@ -88,21 +88,21 @@
      "ok": true,
      "unit": "Hrs",
      "detail": "$0.101 per On Demand Linux m6i.large Instance Hour",
-     "asOf": "2026-12-24T06:39:11.445Z"
+     "asOf": "2026-12-25T06:49:23.172Z"
     },
     "azure": {
      "sku": "Standard_D2s_v5",
      "price": 0.101,
      "ok": true,
      "detail": "Virtual Machines Dsv5 Series",
-     "asOf": "2026-12-24T06:39:11.445Z"
+     "asOf": "2026-12-25T06:49:23.172Z"
     },
     "gcp": {
      "sku": "n2-standard-2",
      "price": 0.116644,
      "ok": true,
      "detail": "2 × N2 Instance Core running in Mumbai + 8 GiB × N2 Instance Ram running in Mumbai",
-     "asOf": "2026-12-24T06:39:11.445Z"
+     "asOf": "2026-12-25T06:49:23.172Z"
     }
    }
   },
@@ -119,21 +119,21 @@
      "ok": true,
      "unit": "Hrs",
      "detail": "$0.202 per On Demand Linux m6i.xlarge Instance Hour",
-     "asOf": "2026-12-24T06:39:11.445Z"
+     "asOf": "2026-12-25T06:49:23.172Z"
     },
     "azure": {
      "sku": "Standard_D4s_v5",
      "price": 0.202,
      "ok": true,
      "detail": "Virtual Machines Dsv5 Series",
-     "asOf": "2026-12-24T06:39:11.445Z"
+     "asOf": "2026-12-25T06:49:23.172Z"
     },
     "gcp": {
      "sku": "n2-standard-4",
      "price": 0.233288,
      "ok": true,
      "detail": "4 × N2 Instance Core running in Mumbai + 16 GiB × N2 Instance Ram running in Mumbai",
-     "asOf": "2026-12-24T06:39:11.445Z"
+     "asOf": "2026-12-25T06:49:23.172Z"
     }
    }
   },
@@ -150,21 +150,21 @@
      "ok": true,
      "unit": "Hrs",
      "detail": "$0.404 per On Demand Linux m6i.2xlarge Instance Hour",
-     "asOf": "2026-12-24T06:39:11.445Z"
+     "asOf": "2026-12-25T06:49:23.172Z"
     },
     "azure": {
      "sku": "Standard_D8s_v5",
      "price": 0.404,
      "ok": true,
      "detail": "Virtual Machines Dsv5 Series",
-     "asOf": "2026-12-24T06:39:11.445Z"
+     "asOf": "2026-12-25T06:49:23.172Z"
     },
     "gcp": {
      "sku": "n2-standard-8",
      "price": 0.466576,
      "ok": true,
      "detail": "8 × N2 Instance Core running in Mumbai + 32 GiB × N2 Instance Ram running in Mumbai",
-     "asOf": "2026-12-24T06:39:11.445Z"
+     "asOf": "2026-12-25T06:49:23.172Z"
     }
    }
   }
@@ -180,7 +180,7 @@
     "ok": true,
     "unit": "GB-Mo",
     "detail": "$0.025 per GB - first 50 TB / month of storage used",
-    "asOf": "2026-12-24T06:39:11.445Z"
+    "asOf": "2026-12-25T06:49:23.172Z"
    },
    "azure": {
     "sku": "Blob Hot LRS",
@@ -188,7 +188,7 @@
     "ok": true,
     "detail": "General Block Blob v2",
     "matches": 6,
-    "asOf": "2026-12-24T06:39:11.445Z"
+    "asOf": "2026-12-25T06:49:23.172Z"
    },
    "gcp": {
     "sku": "Cloud Storage Standard",
@@ -196,7 +196,7 @@
     "ok": true,
     "unit": "GiBy.mo",
     "detail": "Standard Storage Mumbai",
-    "asOf": "2026-12-24T06:39:11.445Z"
+    "asOf": "2026-12-25T06:49:23.172Z"
    }
   }
  },
@@ -208,7 +208,7 @@
    "unit": "GB",
    "detail": "$0.109 per GB - first 10 TB / month data transfer out (India)",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "aws.cf.requests": {
    "sku": "CloudFront HTTPS requests",
@@ -217,7 +217,7 @@
    "unit": "Requests",
    "detail": "$0.0120 per 10,000 HTTPS Requests (India)",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "aws.apigw.requests": {
    "sku": "API Gateway HTTP API requests",
@@ -226,7 +226,7 @@
    "unit": "Requests",
    "detail": "$1.05/million requests - API Gateway HTTP API (first 300 million)",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "aws.lambda.requests": {
    "sku": "Lambda requests",
@@ -235,7 +235,7 @@
    "unit": "Request",
    "detail": "AWS Lambda - Total Requests - Asia Pacific (Mumbai)",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "aws.lambda.gbs": {
    "sku": "Lambda compute (x86)",
@@ -244,7 +244,7 @@
    "unit": "Lambda-GB-Second",
    "detail": "AWS Lambda - Total Compute - Asia Pacific (Mumbai)-Tier-1",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "aws.ddb.reads": {
    "sku": "DynamoDB on-demand reads",
@@ -253,7 +253,7 @@
    "unit": "ReadRequestUnits",
    "detail": "$0.1425 per million read request units (Asia Pacific (India))",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "aws.ddb.writes": {
    "sku": "DynamoDB on-demand writes",
@@ -262,7 +262,7 @@
    "unit": "WriteRequestUnits",
    "detail": "$0.71 per million write request units (Asia Pacific (India))",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "aws.ddb.storage": {
    "sku": "DynamoDB storage",
@@ -271,7 +271,7 @@
    "unit": "GB-Mo",
    "detail": "$0.285 per GB-Month of storage used beyond first 25 free GB-Months",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "aws.s3.storage": {
    "sku": "S3 Standard storage",
@@ -280,7 +280,7 @@
    "unit": "GB-Mo",
    "detail": "$0.025 per GB - first 50 TB / month of storage used",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "aws.cognito.mau": {
    "sku": "Cognito Essentials MAU",
@@ -302,7 +302,7 @@
    "ok": true,
    "detail": "Rtn Preference: MGN · Standard Data Transfer Out (1 GB)",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "azure.func.executions": {
    "sku": "Functions executions (on demand)",
@@ -310,7 +310,7 @@
    "ok": true,
    "detail": "Flex Consumption · On Demand Total Executions (10)",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "azure.func.gbs": {
    "sku": "Functions execution time (on demand)",
@@ -318,7 +318,7 @@
    "ok": true,
    "detail": "Flex Consumption · On Demand Execution Time (1 GB Second)",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "azure.cosmos.ru": {
    "sku": "Cosmos DB serverless request units",
@@ -326,7 +326,7 @@
    "ok": true,
    "detail": "Azure Cosmos DB serverless · 1M RUs (1M)",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "azure.cosmos.storage": {
    "sku": "Cosmos DB transactional storage",
@@ -335,7 +335,7 @@
    "detail": "Azure Cosmos DB · Data Stored (1 GB/Month)",
    "matches": 3,
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "azure.blob.storage": {
    "sku": "Blob Hot LRS storage",
@@ -344,7 +344,7 @@
    "detail": "General Block Blob v2",
    "matches": 6,
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "azure.entra.mau": {
    "sku": "Entra External ID MAU",
@@ -352,7 +352,7 @@
    "ok": true,
    "detail": "Microsoft Entra External ID · Core Monthly Active Users (1/Month)",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "gcp.hosting.transfer": {
    "sku": "Firebase Hosting data transfer",
@@ -368,7 +368,7 @@
    "unit": "count",
    "detail": "Requests",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "gcp.run.cpu": {
    "sku": "Cloud Run CPU (request-based)",
@@ -377,7 +377,7 @@
    "unit": "s",
    "detail": "Services CPU (Request-based billing)",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "gcp.run.memory": {
    "sku": "Cloud Run memory (request-based)",
@@ -386,7 +386,7 @@
    "unit": "GiBy.s",
    "detail": "Services Memory (Request-based billing)",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "gcp.fs.reads": {
    "sku": "Firestore document reads",
@@ -395,7 +395,7 @@
    "unit": "count",
    "detail": "Cloud Firestore Read Ops Mumbai (with free tier)",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "gcp.fs.writes": {
    "sku": "Firestore document writes",
@@ -404,7 +404,7 @@
    "unit": "count",
    "detail": "Cloud Firestore Entity Writes Mumbai",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "gcp.fs.storage": {
    "sku": "Firestore stored data",
@@ -413,7 +413,7 @@
    "unit": "GiBy.mo",
    "detail": "Cloud Firestore Point-in-time Recovery Storage Mumbai",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "gcp.gcs.storage": {
    "sku": "Cloud Storage Standard",
@@ -422,7 +422,7 @@
    "unit": "GiBy.mo",
    "detail": "Standard Storage Mumbai",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "gcp.auth.mau": {
    "sku": "Firebase Authentication MAU",
@@ -438,7 +438,7 @@
    "unit": "hours",
    "detail": "AWS Fargate - vCPU  - Asia Pacific (Mumbai)",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "aws.fargate.mem": {
    "sku": "Fargate memory",
@@ -447,7 +447,7 @@
    "unit": "hours",
    "detail": "AWS Fargate - Memory  - Asia Pacific (Mumbai)",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "azure.aca.vcpu": {
    "sku": "Container Apps vCPU (active)",
@@ -455,7 +455,7 @@
    "ok": true,
    "detail": "Azure Container Apps · Standard vCPU Active Usage (1 Second)",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "azure.aca.mem": {
    "sku": "Container Apps memory (active)",
@@ -463,7 +463,7 @@
    "ok": true,
    "detail": "Azure Container Apps · Standard Memory Active Usage (1 GiB Second)",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "azure.aca.requests": {
    "sku": "Container Apps requests",
@@ -471,7 +471,7 @@
    "ok": true,
    "detail": "Azure Container Apps · Standard Requests (1M)",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "gcp.runinst.cpu": {
    "sku": "Cloud Run CPU (instance-based)",
@@ -480,7 +480,7 @@
    "unit": "s",
    "detail": "Services CPU (Instance-based billing) in asia-south1",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "gcp.runinst.mem": {
    "sku": "Cloud Run memory (instance-based)",
@@ -489,7 +489,7 @@
    "unit": "GiBy.s",
    "detail": "Services Memory (Instance-based billing) in asia-south1",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "aws.server": {
    "sku": "EC2 server (Linux, on-demand)",
@@ -516,7 +516,7 @@
    "unit": "Hrs",
    "detail": "$ 0.042 per RDS db.t4g.small Single-AZ unused capacity reservation hour (or partial hour) for PostgreSQL",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "aws.rds.storage": {
    "sku": "RDS gp3 storage",
@@ -525,7 +525,7 @@
    "unit": "GB-Mo",
    "detail": "$0.131 per GB-month of provisioned GP3 storage running PostgreSQL",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "azure.pg.instance": {
    "sku": "PostgreSQL Flexible Server B1ms",
@@ -533,7 +533,7 @@
    "ok": true,
    "detail": "Azure Database for PostgreSQL Flexible Server Burstable BS Series Compute · B1MS (1 Hour)",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "azure.pg.storage": {
    "sku": "PostgreSQL Flexible Server storage",
@@ -541,7 +541,7 @@
    "ok": true,
    "detail": "Azure Database for PostgreSQL Flex Server Storage · Storage Data Stored (1 GB/Month)",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "gcp.sql.cpu": {
    "sku": "Cloud SQL PostgreSQL vCPU (zonal)",
@@ -550,7 +550,7 @@
    "unit": "h",
    "detail": "Cloud SQL for PostgreSQL: Zonal - vCPU in Mumbai",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "gcp.sql.ram": {
    "sku": "Cloud SQL PostgreSQL memory (zonal)",
@@ -559,7 +559,7 @@
    "unit": "GiBy.h",
    "detail": "Cloud SQL for PostgreSQL: Zonal - RAM in Mumbai",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "gcp.sql.storage": {
    "sku": "Cloud SQL storage (SSD)",
@@ -568,7 +568,7 @@
    "unit": "GiBy.mo",
    "detail": "Cloud SQL for PostgreSQL: Zonal - Standard storage in Mumbai",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "aws.s3ia.storage": {
    "sku": "S3 Standard-IA storage",
@@ -577,7 +577,7 @@
    "unit": "GB-Mo",
    "detail": "$0.0138 per GB-Month of storage used in Standard-Infrequent Access",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "azure.blobcool.storage": {
    "sku": "Blob Cool LRS storage",
@@ -586,7 +586,7 @@
    "detail": "Blob Storage · Cool LRS Data Stored (1 GB/Month)",
    "matches": 3,
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "gcp.nearline.storage": {
    "sku": "Cloud Storage Nearline",
@@ -595,7 +595,7 @@
    "unit": "GiBy.mo",
    "detail": "Nearline Storage Mumbai",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "aws.cwlogs": {
    "sku": "CloudWatch Logs ingestion",
@@ -604,7 +604,7 @@
    "unit": "GB",
    "detail": "$0.67 per GB custom log data ingested in Standard log class - Asia Pacific (Mumbai)",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "azure.logs": {
    "sku": "Log Analytics ingestion (Analytics Logs)",
@@ -612,7 +612,7 @@
    "ok": true,
    "detail": "Log Analytics · Analytics Logs Data Ingestion (1 GB)",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "gcp.logging": {
    "sku": "Cloud Logging storage",
@@ -621,7 +621,7 @@
    "unit": "GiBy",
    "detail": "Log Storage cost",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "aws.sqs": {
    "sku": "SQS standard queue requests",
@@ -630,7 +630,7 @@
    "unit": "Requests",
    "detail": "$0.40 per million Amazon SQS standard requests in Tier1 in Asia Pacific (Mumbai)",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "azure.servicebus": {
    "sku": "Service Bus Basic operations",
@@ -638,7 +638,7 @@
    "ok": true,
    "detail": "Service Bus · Basic Messaging Operations (1M)",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   },
   "gcp.pubsub": {
    "sku": "Pub/Sub message delivery",
@@ -647,7 +647,7 @@
    "unit": "TiBy",
    "detail": "Message Delivery Basic",
    "live": true,
-   "asOf": "2026-12-24T06:39:11.445Z"
+   "asOf": "2026-12-25T06:49:23.172Z"
   }
  }
 }
